@@ -1,0 +1,27 @@
+%% Figura 4 - Registo automático de uma porta nova pelo MAC
+sequenceDiagram
+    autonumber
+    participant P as Arduino novo
+    participant A as API
+    participant B as PostgreSQL
+    actor Ad as Administrador (app)
+
+    P->>P: Arranque: EEPROM sem chave
+    P->>A: POST /api/device/register (mac)
+    A->>A: chave = 32 bytes aleatórios (64 hex)
+    A->>B: guarda SHA-256 da chave, estado = pendente
+    A->>B: alerta dispositivo_novo
+    A-->>P: 201 api_key, nome, estado = pendente
+    P->>P: grava a chave na EEPROM
+
+    loop A cada 10 s até ser aprovada
+        P->>A: GET /api/device/config (x-api-key)
+        A-->>P: 403 porta pendente
+    end
+
+    Ad->>A: PATCH /api/devices/id (estado = ativo)
+    A->>B: estado = ativo
+
+    P->>A: GET /api/device/config (x-api-key)
+    A-->>P: 200 nome, intervalo, pessoas_dentro, aula
+    P->>P: LCD mostra o nome da porta e "Passe o cartao"

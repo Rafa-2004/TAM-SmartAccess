@@ -1,0 +1,28 @@
+%% Figura 2 - Regra de decisão de POST /api/access (a primeira condição verdadeira decide)
+flowchart TD
+    A(["Cartão lido na porta<br/>POST /api/access"]) --> B{"Cartão existe?"}
+    B -- não --> B1["Regista o cartão como pendente"] --> N1["NEGADO<br/>cartao_desconhecido"]
+    B -- sim --> C{"É o dono da<br/>aula a decorrer?"}
+    C -- sim --> F1["FECHA a aula<br/>(mesmo fora do horário)"]
+    C -- não --> D{"Estado do cartão?"}
+    D -- pendente --> N2["NEGADO<br/>cartao_pendente"]
+    D -- revogado --> N3["NEGADO<br/>cartao_revogado"]
+    D -- ativo --> E{"Há aula<br/>a decorrer?"}
+    E -- sim --> G{"Perfil admin<br/>ou funcionário?"}
+    G -- sim --> F2["FECHA a aula"]
+    G -- não --> H{"Aula aberta pela app<br/>(sem cartão)?"}
+    H -- sim --> F3["FECHA a aula"]
+    H -- não --> N4["NEGADO<br/>aula_a_decorrer"]
+    E -- não --> I{"Perfil admin?"}
+    I -- sim --> AB["ABRE a porta<br/>e cria a aula"]
+    I -- não --> J{"Dentro do horário?<br/>(do cartão ou do perfil)"}
+    J -- sim --> AB
+    J -- não --> N5["NEGADO<br/>fora_do_horario"]
+
+    N1 & N2 & N3 & N4 & N5 --> R["Registo de acesso: negado<br/>(3 negados em 5 min geram alerta)"]
+    F1 & F2 & F3 & AB --> R2["Registo de acesso: concedido"]
+
+    classDef negado fill:#fde2e2,stroke:#c0392b,color:#000
+    classDef concedido fill:#e2f5e6,stroke:#1e8449,color:#000
+    class N1,N2,N3,N4,N5 negado
+    class F1,F2,F3,AB concedido

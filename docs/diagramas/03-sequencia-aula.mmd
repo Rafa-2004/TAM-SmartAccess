@@ -1,0 +1,32 @@
+%% Figura 3 - Ciclo de vida de uma aula aberta e fechada com cartão
+sequenceDiagram
+    autonumber
+    actor D as Docente
+    participant P as Porta (Arduino)
+    participant A as API (Flask)
+    participant B as PostgreSQL
+
+    D->>P: Passa o cartão
+    P->>A: POST /api/access (uid)
+    A->>B: fn_cartao_acesso, fn_aula_aberta, fn_dentro_do_horario
+    B-->>A: cartão ativo, sem aula, dentro do horário
+    A->>B: registo de acesso + sp_inserir_aula
+    A-->>P: 200 acao = abrir (nome, perfil)
+    P->>P: LED verde, bip, LCD "Aula iniciada"
+
+    loop Durante a aula
+        P->>P: Sensores A para B = entrada, B para A = saída
+        Note over P: Passagens ficam em fila até a porta estar livre há 700 ms
+        P->>A: POST /api/device/events (passagem, sentido)
+        A->>B: sp_inserir_passagem + contagem da aula
+        A-->>P: pessoas_dentro, entradas, saídas
+    end
+
+    D->>P: Passa o cartão de novo (último a sair)
+    P->>A: POST /api/access (uid)
+    A->>B: é o dono da aula, sp_fechar_aula
+    opt Ainda há pessoas contadas dentro
+        A->>B: repõe a contagem a 0 + alerta saida_nao_detetada
+    end
+    A-->>P: 200 acao = fechar (duração, entradas, saídas)
+    P->>P: LED vermelho, LCD "Sala fechada"

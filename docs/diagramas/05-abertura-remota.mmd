@@ -1,0 +1,30 @@
+%% Figura 5 - Abertura remota a partir da app (fila de comandos)
+sequenceDiagram
+    autonumber
+    actor Ad as Administrador
+    participant App as App Android
+    participant A as API
+    participant B as PostgreSQL
+    participant P as Porta (Arduino)
+
+    Ad->>App: Toca em "Abrir porta"
+    App->>A: POST /api/door/unlock (Bearer JWT)
+    A->>B: fn_inserir_comando (estado = pendente)
+    A-->>App: 202 comando_id
+
+    loop A cada 2 s (serve também de heartbeat)
+        P->>A: GET /api/device/commands (x-api-key)
+        A->>B: expira comandos com mais de 1 min
+        A-->>P: comandos = [abrir]
+    end
+
+    P->>A: POST /api/device/events (comando_executado)
+    A->>B: comando executado + registo remoto + aula sem cartão
+    A-->>P: aula
+    P->>P: LED verde, aula iniciada
+
+    loop Até confirmar
+        App->>A: GET /api/door/commands/id
+        A-->>App: estado = executado
+    end
+    App-->>Ad: "Porta aberta"

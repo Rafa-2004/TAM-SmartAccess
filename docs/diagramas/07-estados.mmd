@@ -1,0 +1,31 @@
+%% Figura 7 - Estados de um cartão, de uma porta e de uma aula
+stateDiagram-v2
+    state "Cartão" as Cartao {
+        c_pendente: pendente
+        c_ativo: ativo
+        c_revogado: revogado
+        [*] --> c_pendente: lido pela 1.ª vez
+        c_pendente --> c_ativo: admin associa a uma pessoa e aprova
+        c_pendente --> c_revogado: admin revoga
+        c_ativo --> c_revogado: admin revoga ou pessoa removida
+        c_revogado --> c_ativo: admin reativa
+    }
+
+    state "Porta (dispositivo)" as Porta {
+        p_pendente: pendente
+        p_ativo: ativo
+        p_revogado: revogado
+        [*] --> p_pendente: regista-se pelo MAC
+        p_pendente --> p_ativo: admin aprova
+        p_pendente --> p_revogado: admin revoga
+        p_ativo --> p_revogado: admin revoga (fecha a aula aberta)
+        p_revogado --> p_ativo: admin reativa
+    }
+
+    state "Aula" as Aula {
+        a_aberta: aberta
+        a_fechada: fechada
+        [*] --> a_aberta: cartão válido ou comando remoto
+        a_aberta --> a_fechada: dono, admin, funcionário, docente (se remota) ou sistema
+        a_fechada --> [*]
+    }

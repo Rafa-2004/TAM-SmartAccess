@@ -1,0 +1,93 @@
+%% Figura 8 - Modelo de dados (esquema tam, PostgreSQL)
+erDiagram
+    UTILIZADORES ||--o{ CARTOES : "tem"
+    CARTOES ||--o{ PERMISSOES : "janelas próprias"
+    DISPOSITIVOS ||--o{ REGISTOS_ACESSO : "regista"
+    UTILIZADORES |o--o{ REGISTOS_ACESSO : "identifica"
+    DISPOSITIVOS ||--o{ AULAS : "aloja"
+    UTILIZADORES |o--o{ AULAS : "abre e fecha"
+    REGISTOS_ACESSO |o--o| AULAS : "origina"
+    AULAS |o--o{ PASSAGENS : "conta"
+    DISPOSITIVOS ||--o{ PASSAGENS : "deteta"
+    DISPOSITIVOS |o--o{ ALERTAS : "gera"
+    DISPOSITIVOS ||--o{ COMANDOS : "recebe"
+    UTILIZADORES ||--o{ COMANDOS : "pede"
+
+    UTILIZADORES {
+        bigint id PK
+        text nome
+        text email "só o admin"
+        text password_hash "bcrypt"
+        text perfil "admin, funcionario, docente"
+        timestamptz removido_em
+    }
+    HORARIOS_PERFIL {
+        bigint id PK
+        text perfil
+        smallint dia_semana "1 a 7"
+        time hora_inicio
+        time hora_fim
+    }
+    CARTOES {
+        bigint id PK
+        text uid UK "hex maiúsculo"
+        bigint utilizador_id FK
+        text estado "pendente, ativo, revogado"
+    }
+    PERMISSOES {
+        bigint id PK
+        bigint cartao_id FK
+        smallint dia_semana
+        time hora_inicio
+        time hora_fim
+    }
+    DISPOSITIVOS {
+        bigint id PK
+        text nome UK
+        text mac UK
+        text api_key_hash "SHA-256"
+        text estado
+        timestamptz ultimo_contacto
+        int pessoas_dentro
+    }
+    REGISTOS_ACESSO {
+        bigint id PK
+        bigint dispositivo_id FK
+        text cartao_uid
+        text origem "cartao, remoto"
+        text resultado "concedido, negado"
+        text motivo
+        timestamptz data_hora "só inserção (trigger)"
+    }
+    AULAS {
+        bigint id PK
+        bigint dispositivo_id FK "uma aberta por porta"
+        bigint aberta_por FK
+        timestamptz inicio
+        timestamptz fim
+        text motivo_fim
+        int entradas
+        int saidas
+    }
+    PASSAGENS {
+        bigint id PK
+        bigint aula_id FK
+        text sentido "entrada, saida"
+        timestamptz data_hora
+    }
+    ALERTAS {
+        bigint id PK
+        text tipo
+        text descricao
+        boolean resolvido
+    }
+    COMANDOS {
+        bigint id PK
+        text tipo "abrir"
+        text estado "pendente, executado, expirado"
+        bigint criado_por FK
+    }
+    CONFIGURACAO {
+        text chave PK
+        text valor
+    }

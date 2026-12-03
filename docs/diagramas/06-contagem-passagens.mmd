@@ -1,0 +1,17 @@
+%% Figura 6 - Máquina de estados da contagem com dois sensores (A = fora, B = dentro)
+stateDiagram-v2
+    direction LR
+    [*] --> Livre
+    Livre --> Fora: só A tapado
+    Livre --> Dentro: só B tapado
+    Fora --> Dentro: só B tapado, conta ENTRADA
+    Dentro --> Fora: só A tapado, conta SAÍDA
+    Fora --> Fim: A e B livres 250 ms ou 5 s parado
+    Dentro --> Fim: A e B livres 250 ms ou 5 s parado
+    Fim --> Livre: envia as travessias para a fila
+
+    note right of Fim
+        0 travessias = a pessoa voltou para trás (não conta)
+        Saída com 0 pessoas dentro = entrada não detetada
+        Sala trancada = sensores ignorados
+    end note

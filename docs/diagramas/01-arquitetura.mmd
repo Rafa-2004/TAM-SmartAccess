@@ -1,0 +1,31 @@
+%% Figura 1 - Arquitetura do SmartAccess
+flowchart LR
+    subgraph PORTA["Porta (Arduino UNO WiFi Rev2)"]
+        RFID["Leitor RFID RC522"]
+        SA["Sensor A (fora)<br/>HC-SR04"]
+        SB["Sensor B (dentro)<br/>HC-SR04"]
+        MCU["Firmware<br/>(sem regras de acesso)"]
+        OUT["LCD 16x2, LEDs, buzzer"]
+        RFID --> MCU
+        SA --> MCU
+        SB --> MCU
+        MCU --> OUT
+    end
+
+    subgraph NUVEM["Vercel"]
+        API["API REST<br/>Flask (32 rotas)"]
+    end
+
+    subgraph SERVIDOR["Servidor da escola"]
+        PG[("PostgreSQL<br/>esquema tam<br/>11 tabelas")]
+    end
+
+    subgraph TEL["Telemóvel"]
+        APP["App Android<br/>Kotlin + Jetpack Compose<br/>(MVVM, Retrofit)"]
+    end
+
+    MCU -- "HTTPS + x-api-key<br/>UID, passagens, eventos" --> API
+    API -- "abrir / fechar / negado<br/>comandos remotos" --> MCU
+    APP -- "HTTPS + JWT (Bearer)" --> API
+    API -- "JSON" --> APP
+    API -- "funções fn_ e<br/>procedimentos sp_" --> PG
