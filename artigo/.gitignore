@@ -1,0 +1,10 @@
+# Ficheiros temporarios do LaTeX (gerados ao compilar)
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fdb_latexmk
+*.fls
