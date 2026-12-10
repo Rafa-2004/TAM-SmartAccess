@@ -4,7 +4,12 @@ Este ficheiro explica **tudo** o que foi feito no artigo científico do projeto 
 Aplicações Móveis, ESTGOH / Politécnico de Coimbra, 2026/2027): ferramentas, decisões, etapas, estado atual e o que
 falta. Quem pegar no artigo (pessoa ou IA) só precisa de ler este ficheiro para ficar a par.
 
-Última atualização: 2026-12-03.
+Última atualização: 2026-12-10.
+
+> **Alteração de 2026-12-10 (pedido da equipa):** o artigo passou a estar **em inglês**, com **7 páginas** e **apenas 6
+> referências** (1 do professor Gonçalo Marques + as 5 mais semelhantes ao projeto). A estrutura e as 8 figuras mantêm-se.
+> A versão anterior (português, 10 páginas, 32 referências) está no histórico do Git (commit `7e3761c`).
+> As secções abaixo que falam em 10 páginas / 32 referências / português descrevem essa versão anterior.
 
 ---
 
@@ -13,11 +18,11 @@ falta. Quem pegar no artigo (pessoa ou IA) só precisa de ler este ficheiro para
 | Item | Estado |
 |---|---|
 | Ficheiro principal | `artigo/main.tex` (LaTeX, classe IEEEtran, conferência, 2 colunas, A4) |
-| Referências | `artigo/referencias.bib` (BibTeX, estilo IEEE): **32 referências, 29 delas artigos científicos**, todas confirmadas online (Crossref/DOI) |
+| Referências | `artigo/referencias.bib` (BibTeX, estilo IEEE): **6 referências** — `marques2016indoor` (professor), `kassim2023rfid`, `mansur2017nfc`, `ng2023hotel`, `zhao2022classroom`, `gabl2019sensor` |
 | Figuras | `artigo/figuras/*.png`, 8 diagramas exportados dos ficheiros Mermaid de `docs/diagramas/*.mmd` |
-| PDF compilado | `artigo/main.pdf`, **exatamente 10 páginas** |
+| PDF compilado | `artigo/main.pdf`, **7 páginas** (referências incluídas) |
 | Pacote para o Overleaf | `artigo/SmartAccess_Overleaf.zip` (main.tex + referencias.bib + figuras) |
-| Língua | Português de Portugal (pacote `babel` com `portuguese`) |
+| Língua | **Inglês** (pacote `babel` com `english`). Nota: o texto dentro das figuras Mermaid continua em português |
 | Falta | Criar a conta no Overleaf e carregar o zip; revisão final pela equipa; identificar o artigo do ResearchGate (ver secção 8) |
 
 ---
@@ -141,6 +146,7 @@ Ficheiro `artigo/referencias.bib`, organizado por temas. As chaves (`want2006rfi
 | 2026-12-03 | Reescrita do rascunho em LaTeX, com mais ênfase no **porquê dos cartões** (Tabela I, alternativas PIN/QR/biometria) e nas **falhas** (Tabela IX). Ajuste até ficar com exatamente 10 páginas (figuras largas para o modelo de dados e a sequência da aula). |
 | 2026-12-03 | Pacote `SmartAccess_Overleaf.zip` e este documento. |
 | 2026-12-03 | Análise dos 3 artigos do Unlucky; +5 referências (32 no total); todas as referências confirmadas no Crossref. Continua com 10 páginas. |
+| 2026-12-10 | Tradução para inglês (reescrita, não palavra a palavra), redução para 7 páginas e para 6 referências; tabelas encurtadas, figuras ligeiramente mais pequenas e menos espaço à volta das figuras. |
 
 Próximas etapas (plano da equipa): Entrega 2 proposta científica, 3 investigação e metodologia, 4 artigo,
 5 revisão crítica.

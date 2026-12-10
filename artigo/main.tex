@@ -1,13 +1,13 @@
 % =====================================================================
-% SmartAccess -- Artigo científico (UC TAM, ESTGOH, 2026/2027)
-% Classe IEEEtran (conferência, duas colunas). Compilar no Overleaf com
-% pdfLaTeX + BibTeX (é o predefinido). Ver ../docs/ARTIGO_CIENTIFICO.md
+% SmartAccess -- Scientific article (TAM course, ESTGOH, 2026/2027)
+% IEEEtran class (conference, two columns). Compile on Overleaf with
+% pdfLaTeX + BibTeX (the default). See ../docs/ARTIGO_CIENTIFICO.md
 % =====================================================================
 \documentclass[conference,a4paper]{IEEEtran}
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage[portuguese]{babel}
+\usepackage[english]{babel}
 \usepackage{cite}
 \usepackage{graphicx}
 \usepackage{booktabs}
@@ -18,477 +18,438 @@
 
 \graphicspath{{figuras/}}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+% Tighter spacing around floats
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{6pt plus 2pt minus 2pt}
 \newcommand{\code}[1]{\texttt{\small #1}}
-
-\renewcommand{\IEEEkeywordsname}{Palavras-chave}
 
 \begin{document}
 
-\title{SmartAccess: Controlo de Acesso a Salas de Aula com Cartões RFID, Contagem de Pessoas e Gestão Móvel}
+\title{SmartAccess: Classroom Access Control with RFID Cards, People Counting and Mobile Management}
 
 \author{
 \IEEEauthorblockN{David Mendes, Dinis Jesus, Rafael Ferreira}
-\IEEEauthorblockA{Licenciatura em Engenharia Informática\\
-Escola Superior de Tecnologia e Gestão de Oliveira do Hospital (ESTGOH)\\
-Politécnico de Coimbra, Portugal}
+\IEEEauthorblockA{BSc in Computer Engineering\\
+School of Technology and Management of Oliveira do Hospital (ESTGOH)\\
+Polytechnic University of Coimbra, Portugal}
 }
 
 \maketitle
 
 % ---------------------------------------------------------------------
 \begin{abstract}
-As salas técnicas de uma escola guardam equipamento caro e são partilhadas por vários docentes ao longo do dia, mas continuam, na maioria dos casos, protegidas por chaves físicas que se perdem, se copiam e não deixam registo de quem entrou. Este artigo apresenta o SmartAccess, um sistema de controlo de acesso baseado na Internet das Coisas que substitui a chave por um cartão RFID pessoal e atribui a cada pessoa permissões por perfil e por horário. Cada porta usa um Arduino UNO WiFi Rev2 com um leitor RC522 e dois sensores ultrassónicos HC-SR04, ligado por HTTPS a uma API REST em Flask com base de dados PostgreSQL; um administrador gere pessoas, cartões, horários e portas, e abre portas remotamente, a partir de uma aplicação Android em Kotlin. A principal ideia do trabalho é que a porta não guarda regras: toda a decisão está na API, e cada abertura passa a ser uma ``aula'' com dono, contagem de entradas e saídas e registo imutável. O sistema foi validado com uma coleção de 54 testes funcionais que cobre 27 das 32 rotas da API e com 12 cenários integrados. Discutimos também as falhas que o sistema ainda tem, como o empréstimo de cartões, a cópia do identificador do cartão, a dependência da rede e os erros de contagem com duas pessoas lado a lado.
+Technical rooms in a school hold expensive equipment and are shared by several lecturers throughout the day, yet most of them are still locked with physical keys that get lost or copied and leave no trace of who went in. This paper presents SmartAccess, an Internet of Things access control system that replaces the key with a personal RFID card and grants each person permissions according to their role and timetable. Every door is fitted with an Arduino UNO WiFi Rev2, an RC522 reader and two HC-SR04 ultrasonic sensors, and talks over HTTPS to a Flask REST API backed by PostgreSQL; a single administrator manages people, cards, timetables and doors, and can open doors remotely, from an Android application written in Kotlin. The key idea is that the door holds no rules: every decision is taken by the API, and each opening becomes a \emph{session} with an owner, an entry/exit count and an append-only log. The system was validated with 54 functional tests covering 27 of the 32 API routes and with 12 end-to-end scenarios. We also discuss the weaknesses that remain, namely card lending, cloning of the card identifier, dependence on the network and miscounts when two people walk through side by side.
 \end{abstract}
 
 \begin{IEEEkeywords}
-controlo de acesso, RFID, NFC, Internet das Coisas, contagem de pessoas, API REST, Android, segurança.
+access control, RFID, NFC, Internet of Things, people counting, REST API, Android.
 \end{IEEEkeywords}
 
 % =====================================================================
-\section{Introdução}
+\section{Introduction}
 % =====================================================================
 
-A Internet das Coisas (IoT) liga objetos do dia a dia, como sensores, fechaduras ou eletrodomésticos, a serviços na Internet, permitindo recolher dados e atuar sobre o ambiente à distância~\cite{atzori2010iot,alfuqaha2015iot}. Uma das aplicações mais comuns da IoT em edifícios é o controlo de acesso: decidir quem pode entrar num espaço, quando, e guardar o registo dessas entradas. Trabalhos recentes da área mostram que é possível construir sistemas IoT de baixo custo, baseados em microcontroladores como o Arduino e em aplicações Web e móveis, que monitorizam espaços interiores em tempo real~\cite{marques2016indoor,marques2019review}.
+The Internet of Things (IoT) connects everyday objects such as sensors and locks to online services, so that a building can be observed and acted upon remotely. Previous work has shown that low-cost IoT systems built around an Arduino, a web service and a mobile application can monitor indoor spaces in real time~\cite{marques2016indoor}. Access control, i.e.\ deciding who may enter a room, when, and keeping a record of it, is one of the most natural applications of this approach.
 
-Numa escola de engenharia, as salas técnicas guardam computadores, equipamento de laboratório e material de eletrónica. São usadas por vários docentes, funcionários e alunos ao longo do dia e, na maioria dos casos, continuam protegidas por uma chave física guardada numa portaria. Esta solução tem problemas conhecidos: as chaves perdem-se e copiam-se com facilidade, quem tem a chave tem acesso a qualquer hora, retirar o acesso a uma pessoa obriga a recuperar a chave ou a mudar a fechadura e, sobretudo, não fica nenhum registo de quem abriu a sala e quando. Se algum equipamento desaparecer, não há forma de saber quem lá esteve.
+In an engineering school, technical rooms hold computers and laboratory equipment and are used by many lecturers, staff and students. They are usually locked with a key kept at the reception desk. Keys are easily lost or duplicated, whoever holds one can enter at any time, revoking access means getting the key back or changing the lock and, above all, nothing records who opened the room and when.
 
-\subsection{Porquê cartões}
+\subsection{Why cards}
 
-A identificação por radiofrequência (RFID) e a sua variante de curto alcance, a comunicação de campo próximo (NFC), resolvem grande parte destes problemas~\cite{want2006rfid,coskun2013nfc}. Um cartão RFID passivo não tem bateria, é barato e funciona a poucos centímetros do leitor, o que obriga a um gesto intencional para abrir a porta. Cada cartão tem um identificador único (UID), que o sistema associa a uma pessoa. Com isso, o acesso deixa de depender de um objeto que abre ``tudo'' e passa a depender de uma permissão guardada num servidor: cada pessoa tem acesso apenas às portas e aos horários que lhe foram atribuídos, um cartão perdido é revogado em segundos sem mudar fechaduras, e todas as tentativas, concedidas ou negadas, ficam registadas. Além disso, os cartões de proximidade da norma ISO/IEC 14443 já são usados como cartão de estudante e de funcionário em muitas instituições, e são compatíveis com os telemóveis com NFC~\cite{coskun2013nfc,mansur2017nfc}.
+Radio-frequency identification (RFID) and its short-range variant, near-field communication (NFC), address most of these issues. A passive card has no battery, is cheap, and only works a few centimetres from the reader, so opening the door requires a deliberate gesture. Each card has a unique identifier (UID) that the system maps to a person. Access then no longer depends on an object that opens ``everything'' but on a permission stored on a server: each person can only open the doors and time slots assigned to them, a lost card is revoked in seconds without replacing locks, and every attempt, granted or denied, is logged. ISO/IEC 14443 proximity cards are also already used as student and staff cards in many institutions~\cite{mansur2017nfc}.
 
-Considerámos também outras alternativas. Um código numérico (PIN) pode ser partilhado e observado por quem está ao lado; um código QR no telemóvel obriga cada pessoa a ter o telemóvel ligado e com bateria; e a biometria, como a impressão digital ou o reconhecimento facial, identifica a pessoa e não um objeto, mas é mais cara, mais lenta e levanta questões de privacidade, porque obriga a guardar dados biométricos~\cite{jain2004biometric}. O cartão RFID é o compromisso mais equilibrado entre custo, rapidez, facilidade de uso e privacidade para um projeto de baixo custo numa escola. A Tabela~\ref{tab:alternativas} compara a chave física, uma fechadura RFID isolada e o sistema proposto.
+We also weighed the alternatives. A PIN can be shared or seen by a bystander; a QR code requires a charged, connected phone; and biometrics identify the person rather than an object, but are more expensive, slower and raise privacy concerns because biometric data must be stored. For a low-cost school project, the RFID card offers the best balance between cost, speed, ease of use and privacy. Table~\ref{tab:alternativas} compares it with a physical key and a stand-alone RFID lock.
 
 \begin{table}[!t]
 \centering
-\caption{Chave física, fechadura RFID isolada e SmartAccess}
+\caption{Physical key, stand-alone RFID lock and SmartAccess}
 \label{tab:alternativas}
 \footnotesize
-\begin{tabular}{@{}L{2.6cm}ccc@{}}
+\begin{tabular}{@{}lccc@{}}
 \toprule
-Característica & Chave & RFID isolada & SmartAccess \\
+Feature & Key & RFID lock & SmartAccess \\
 \midrule
-Registo de quem abriu & Não & Sim & Sim \\
-Permissões por pessoa e horário & Não & Parcial & Sim \\
-Revogar sem ir à porta & Não & Não & Sim \\
-Saber quantas pessoas estão dentro & Não & Não & Sim \\
-Saber quem pode fechar & Não & Não & Sim \\
-Abertura remota & Não & Não & Sim \\
-Funciona sem rede & Sim & Sim & Não \\
-Impede empréstimo & Não & Não & Não \\
+Logs who opened & No & Yes & Yes \\
+Per-person timetables & No & Partial & Yes \\
+Remote revocation & No & No & Yes \\
+Counts people inside & No & No & Yes \\
+Knows who may close & No & No & Yes \\
+Remote opening & No & No & Yes \\
+Works offline & Yes & Yes & No \\
+Prevents card lending & No & No & No \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{O problema que fica por resolver}
+\subsection{The problem left open}
 
-Uma fechadura com cartão diz-nos quem abriu a sala, mas não diz quantas pessoas lá estão dentro nem quem a deve fechar. Considere-se uma sala técnica às 18h00. Uma docente abriu-a com o cartão às 16h00, deu a aula e saiu; um aluno ficou lá dentro e outro entrou depois. A fechadura sabe quem a abriu, mas não sabe que a sala ainda tem duas pessoas, nem se quem passa agora o cartão tem o direito de a fechar. Se for outro docente, pode trancar uma aula que não é sua; se ninguém a fechar, a sala fica aberta durante a noite.
+A card lock tells us who opened a room, but not how many people are inside or who should close it. Picture a technical room at 6~p.m. A lecturer opened it with her card at 4~p.m., taught her class and left; one student stayed behind and another came in later. The lock knows who opened the room, but not that two people are still inside, nor whether the person now tapping a card is entitled to lock it. If it is another lecturer, he may end a class that is not his; if nobody locks it, the room stays open overnight. The root cause is that a typical RFID lock treats each card read as an isolated event~\cite{kassim2023rfid}, whereas in a school opening a door starts a period of use that has someone in charge. Doorway people counters solve a different part of the problem, namely how many people passed and in which direction~\cite{gabl2019sensor}, but they are seldom linked to who opened the room.
 
-A causa é que uma fechadura RFID típica trata cada leitura de cartão como um evento isolado~\cite{kassim2023rfid}, quando numa escola abrir uma porta é o início de um período de uso com um responsável. Os contadores de pessoas em portas resolvem outra parte do problema, a de saber quantas pessoas passaram e em que sentido~\cite{gabl2019sensor,mohammadmoradi2017occupancy}, mas normalmente não estão ligados a quem abriu a sala.
+\subsection{Goal and contributions}
 
-\subsection{Objetivo e contribuições}
-
-O objetivo deste trabalho é desenhar, implementar e validar um sistema que junte controlo de acesso por cartão e contagem de pessoas, ligados a um responsável por cada período de uso, com as regras de acesso geridas a partir de uma aplicação móvel e sem reprogramar as portas. Para isso, formulámos três questões de investigação:
+Our goal is to design, implement and validate a system that combines card-based access control and people counting, ties both to a person responsible for each period of use, and lets access rules be managed from a mobile application without reprogramming the doors. We address three research questions:
 
 \begin{itemize}
-\item \textbf{QI1:} É possível manter toda a decisão de acesso fora do microcontrolador, num serviço REST~\cite{fielding2000rest}, sem que a porta deixe de responder em tempo útil?
-\item \textbf{QI2:} Que modelo de dados permite saber, a cada momento, quem é o responsável por uma sala e quantas pessoas estão dentro?
-\item \textbf{QI3:} Dois sensores ultrassónicos de baixo custo chegam para contar entradas e saídas e para detetar situações anómalas?
+\item \textbf{RQ1:} Can all access decisions be moved off the microcontroller into a REST service while the door still responds in a reasonable time?
+\item \textbf{RQ2:} Which data model tells, at any moment, who is responsible for a room and how many people are inside?
+\item \textbf{RQ3:} Are two low-cost ultrasonic sensors enough to count entries and exits and to flag anomalies?
 \end{itemize}
 
-A ideia principal do artigo é tratar cada abertura como uma \emph{aula}: uma entidade com dono, início, fim, entradas e saídas, cuja abertura e fecho são decididos apenas pela API. As contribuições são: (i)~uma arquitetura em três camadas (porta, API, aplicação) em que o firmware não guarda nenhuma regra de acesso e se regista sozinho pelo endereço MAC; (ii)~uma regra de decisão única, com três perfis e horários por perfil ou por cartão, que decide se um cartão abre, fecha ou é negado; (iii)~um algoritmo de contagem com dois sensores HC-SR04 que deteta o sentido da passagem e ignora quem volta para trás; (iv)~um modelo de dados em que as regras críticas são garantidas pela própria base de dados; e (v)~uma análise honesta das falhas que o sistema ainda tem.
+The central idea is to treat each opening as a \emph{session}: an entity with an owner, a start, an end, entries and exits, opened and closed only by the API. Our contributions are: (i)~a three-tier architecture (door, API, app) in which the firmware stores no access rules and registers itself by its MAC address; (ii)~a single decision rule, with three roles and per-role or per-card timetables, that decides whether a card opens, closes or is denied; (iii)~a two-sensor counting algorithm that detects direction and ignores people who turn back; (iv)~a data model in which critical rules are enforced by the database itself; and (v)~a frank analysis of the system's weaknesses.
 
-O resto do artigo está organizado da seguinte forma. A Secção~\ref{sec:relacionado} revê o trabalho relacionado. A Secção~\ref{sec:metodos} descreve os materiais, a arquitetura e a implementação. A Secção~\ref{sec:resultados} apresenta os resultados dos testes. A Secção~\ref{sec:discussao} discute os resultados, as vantagens e as falhas do sistema, e a Secção~\ref{sec:conclusao} conclui e aponta o trabalho futuro.
+Section~\ref{sec:relacionado} reviews related work, Section~\ref{sec:metodos} describes materials and methods, Section~\ref{sec:resultados} reports the results, Section~\ref{sec:discussao} discusses them and Section~\ref{sec:conclusao} concludes.
 
 % =====================================================================
-\section{Trabalho Relacionado}
+\section{Related Work}
 \label{sec:relacionado}
 % =====================================================================
 
-\subsection{RFID e NFC}
+Kassim \emph{et al.}~\cite{kassim2023rfid} propose an RFID access control architecture made of tags, readers, antennas, Java software and a database, which only lets authorised people in and stores their entry and exit times. Mansur \emph{et al.}~\cite{mansur2017nfc} built a smart gate for a university campus that reads the students' NFC identity cards with a PN532 module, and report the best reading distance and the response time of their prototype. Ng \emph{et al.}~\cite{ng2023hotel} developed an NFC door system for hotel rooms in which the guest's smartphone emulates the key card (Host Card Emulation) and evaluated it with guests and staff from several hotels. In an academic setting, Zhao \emph{et al.}~\cite{zhao2022classroom} combine IoT devices, RFID and face recognition to take student attendance in classrooms, showing that the classroom is a natural target for these technologies. These works share our choice of keeping permissions and history in a central database; none of them, however, models what happens \emph{after} the door opens: who is responsible, how many people are inside and who may close the room.
 
-Um sistema RFID tem três elementos: a etiqueta ou cartão, que guarda um identificador; o leitor, que gera um campo eletromagnético e comunica com a etiqueta; e o sistema de informação que interpreta os dados lidos~\cite{want2006rfid}. As etiquetas passivas, como os cartões usados neste trabalho, retiram a energia do próprio campo do leitor e funcionam a 13,56\,MHz a poucos centímetros de distância. O NFC é uma tecnologia derivada, compatível com a norma ISO/IEC 14443, que permite a um telemóvel funcionar como leitor ou como cartão~\cite{coskun2013nfc}. Coskun \emph{et al.}~\cite{coskun2013nfc,coskun2015survey} identificam o controlo de acesso como uma das principais aplicações do NFC, precisamente porque a curta distância obriga a uma ação intencional do utilizador. Madlmayr \emph{et al.}~\cite{madlmayr2008nfcsec} analisaram os modos de funcionamento do NFC e mostraram que a curta distância, por si só, não garante segurança: escuta, alteração de dados e retransmissão continuam possíveis se não houver cifra.
-
-\subsection{Sistemas de controlo de acesso com RFID e NFC}
-
-Kassim \emph{et al.}~\cite{kassim2023rfid} descrevem uma arquitetura de controlo de acesso com etiquetas, leitores e antenas RFID, software em Java e uma base de dados, que concede a entrada só a pessoas autorizadas e regista as horas de entrada e de saída. Mansur \emph{et al.}~\cite{mansur2017nfc} implementaram um portão inteligente num campus universitário que usa o cartão de identificação NFC dos estudantes, com um leitor PN532, e mediram um alcance ótimo de 6\,cm e um tempo de resposta de cerca de 1,8\,s. Wu~\cite{wu2023smartlocks} analisa as tecnologias das fechaduras inteligentes e propõe um sistema de acesso por NFC com servidor, aplicação Android e autenticação mútua cifrada. Khabarlak e Koriashkina~\cite{khabarlak2020mobile} combinam etiquetas RFID com reconhecimento facial num telemóvel, para garantir que quem apresenta a etiqueta é o seu dono. Ng \emph{et al.}~\cite{ng2023hotel} implementaram um sistema de acesso a quartos de hotel em que o telemóvel emula o cartão por NFC (\emph{Host Card Emulation}), e avaliaram-no com hóspedes e funcionários de vários hotéis. Vasanthamma \emph{et al.}~\cite{vasanthamma2023nfclock} propõem uma fechadura NFC com aplicação móvel e base de dados de permissões, com acessos temporários, abertura remota e registo de atividade, funcionalidades próximas das do SmartAccess. No contexto académico, Zhao \emph{et al.}~\cite{zhao2022classroom} usam RFID e reconhecimento facial para registar a presença dos alunos em salas de aula, mostrando que a sala de aula é um cenário natural para estas tecnologias.
-
-Estes trabalhos partilham com o nosso a ideia de guardar as permissões e o histórico numa base de dados central. Nenhum deles, porém, modela o período de uso da sala depois de a porta abrir: quem é o responsável, quantas pessoas estão dentro e quem pode fechar.
-
-\subsection{Segurança dos cartões e das fechaduras inteligentes}
-
-A segurança de um sistema RFID depende do tipo de cartão. Juels~\cite{juels2006survey} mostra que as etiquetas baratas podem ser lidas e clonadas por qualquer leitor próximo, porque não têm capacidade de cálculo para criptografia forte. Garcia \emph{et al.}~\cite{garcia2008mifare} fizeram a engenharia reversa do cartão MIFARE Classic, um dos mais usados em controlo de acesso, e mostraram que a sua cifra CRYPTO1, de 48 bits, pode ser quebrada em pouco tempo. Mesmo com criptografia, um atacante pode retransmitir a comunicação entre um cartão legítimo e um leitor distante, num ataque de retransmissão (\emph{relay}); Francis \emph{et al.}~\cite{francis2010relay} demonstraram este ataque usando apenas dois telemóveis NFC, e Hancke e Kuhn~\cite{hancke2005distance} propuseram protocolos de limitação de distância (\emph{distance bounding}) para o evitar. Klee \emph{et al.}~\cite{klee2020nfcgate} desenvolveram uma ferramenta para Android que permite analisar e retransmitir tráfego NFC, e com ela encontraram vulnerabilidades numa fechadura NFC comercial. Ho \emph{et al.}~\cite{ho2016smartlocks} analisaram fechaduras inteligentes comerciais controladas por telemóvel e mostraram que a revogação de acessos e o funcionamento sem rede são pontos frágeis comuns. Estes trabalhos mostram que um cartão prova que \emph{o cartão} está presente, não que \emph{o dono} está presente; para isso é preciso um segundo fator, como a biometria~\cite{jain2004biometric,khabarlak2020mobile}.
-
-\subsection{Modelos de permissões}
-
-O controlo de acesso baseado em perfis (RBAC) atribui permissões a papéis e não diretamente a pessoas, o que simplifica a gestão quando há muitos utilizadores~\cite{sandhu1996rbac}. O modelo foi normalizado pelo NIST~\cite{ferraiolo2001nist}. O SmartAccess usa uma forma simples de RBAC, com três perfis (administrador, funcionário e docente) e horários por perfil, que podem ser substituídos por janelas próprias de um cartão.
-
-\subsection{Contagem de pessoas em portas}
-
-Gabl e Stummer~\cite{gabl2019sensor} desenvolveram um sensor de porta para medir a duração de consultas médicas, combinando dois sensores de tempo de voo, um contacto magnético e um detetor de movimento por radar, e mediram passagens até 2\,m/s. Mohammadmoradi \emph{et al.}~\cite{mohammadmoradi2017occupancy} compararam várias técnicas de contagem em portas (Wi-Fi, UWB, luz, ultrassons e infravermelhos) e concluíram que os sensores montados na porta são uma alternativa de baixo custo e que respeita a privacidade, ao contrário das câmaras. O nosso método segue o mesmo princípio de usar dois sensores para obter o sentido da passagem, mas com sensores ultrassónicos mais baratos e menos precisos, e liga a contagem ao controlo de acesso.
-
-\subsection{Segurança em sistemas IoT}
-
-Roman \emph{et al.}~\cite{roman2013iotsec} e Sicari \emph{et al.}~\cite{sicari2015iotsec} identificam como desafios principais da segurança em IoT a autenticação dos dispositivos, a confidencialidade das comunicações e a gestão de chaves em equipamentos com pouca memória. Marques \emph{et al.}~\cite{marques2019review} apontam ainda a interoperabilidade e a fiabilidade das ligações como limitações frequentes das arquiteturas IoT. Estas recomendações orientaram as escolhas de segurança da Secção~\ref{sec:seguranca}.
-
-A Tabela~\ref{tab:comparacao} resume a comparação entre o SmartAccess e os trabalhos mais próximos.
+For people counting, Gabl and Stummer~\cite{gabl2019sensor} designed a doorway sensor for medical offices that combines two time-of-flight distance sensors, a magnetic contact and a radar motion detector to measure consultation times. We follow the same principle of using two sensors to infer the direction of a passage, but with cheaper and less accurate ultrasonic sensors, and we link the count to access control. Our architecture also follows the pattern used by Marques and Pitarma~\cite{marques2016indoor}: low-cost sensing nodes based on an Arduino, a web service that stores the data, and a mobile application for real-time consultation. Table~\ref{tab:comparacao} summarises the comparison.
 
 \begin{table}[!t]
 \centering
-\caption{Comparação com trabalhos relacionados}
+\caption{Comparison with related work}
 \label{tab:comparacao}
 \footnotesize
-\begin{tabular}{@{}L{1.55cm}cccc@{}}
+\begin{tabular}{@{}L{1.6cm}cccc@{}}
 \toprule
-Trabalho & Cartão & Horários & Contagem & App móvel \\
+Work & Credential & Timetables & Counting & Mobile app \\
 \midrule
 \cite{kassim2023rfid} & RFID & -- & -- & -- \\
 \cite{mansur2017nfc} & NFC & -- & -- & -- \\
-\cite{wu2023smartlocks} & NFC & -- & -- & Sim \\
-\cite{khabarlak2020mobile} & RFID+face & -- & -- & Sim \\
-\cite{ng2023hotel} & NFC (HCE) & -- & -- & Sim \\
-\cite{vasanthamma2023nfclock} & NFC & -- & -- & Sim \\
+\cite{ng2023hotel} & NFC (HCE) & -- & -- & Yes \\
 \cite{zhao2022classroom} & RFID+face & -- & -- & -- \\
-\cite{gabl2019sensor} & -- & -- & Sim (ToF) & -- \\
-SmartAccess & RFID & Perfil/cartão & Sim (US) & Sim \\
+\cite{gabl2019sensor} & -- & -- & Yes (ToF) & -- \\
+SmartAccess & RFID & Role/card & Yes (US) & Yes \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 % =====================================================================
-\section{Materiais e Métodos}
+\section{Materials and Methods}
 \label{sec:metodos}
 % =====================================================================
 
-\subsection{Requisitos}
+\subsection{Requirements}
 
-Definimos os requisitos a partir das três perguntas a que uma porta de sala de aula tem de responder: quem pode abrir e quando, quem pode fechar, e quantas pessoas estão dentro. Os requisitos funcionais são: (RF1)~um cartão ativo abre a sala apenas dentro do horário do seu perfil ou das janelas próprias do cartão, e o administrador entra sempre; (RF2)~só o dono da aula, um funcionário ou o administrador fecham uma aula a decorrer; (RF3)~um cartão lido pela primeira vez fica pendente até ser associado a uma pessoa e aprovado; (RF4)~contar entradas e saídas enquanto a aula decorre; (RF5)~o administrador abre a porta remotamente a partir da aplicação; (RF6)~registar todas as tentativas de acesso, concedidas e negadas, sem possibilidade de alteração; (RF7)~gerar alertas para situações anómalas; e (RF8)~gerir pessoas, cartões, horários e portas a partir da aplicação.
+The requirements derive from three questions that a classroom door must answer: who may open it and when, who may close it, and how many people are inside. The functional requirements are: (FR1)~an active card opens the room only within the timetable of its role or its own time windows, while the administrator can always enter; (FR2)~only the session owner, a staff member or the administrator can close an ongoing session; (FR3)~a card read for the first time stays pending until it is assigned to a person and approved; (FR4)~entries and exits are counted while a session is open; (FR5)~the administrator can open a door remotely; (FR6)~every attempt, granted or denied, is logged and cannot be altered; (FR7)~anomalies raise alerts; and (FR8)~people, cards, timetables and doors are managed from the app. The non-functional requirements are: (NFR1)~rules change without reprogramming doors; (NFR2)~no secrets in the source code; (NFR3)~encrypted communication; (NFR4)~run on a microcontroller with 256 bytes of EEPROM and a single execution loop; (NFR5)~free hosting without scheduled jobs; and (NFR6)~data integrity under concurrent requests.
 
-Os requisitos não funcionais são: (RNF1)~mudar regras sem reprogramar as portas; (RNF2)~nenhum segredo no código-fonte; (RNF3)~comunicação cifrada; (RNF4)~funcionar num microcontrolador com 256 bytes de EEPROM e um único ciclo de execução; (RNF5)~alojamento gratuito, sem tarefas agendadas; e (RNF6)~integridade dos dados com pedidos simultâneos.
+\subsection{Hardware and software}
 
-\subsection{Hardware}
-
-Cada porta usa um Arduino UNO WiFi Rev2 (microcontrolador ATmega4809 com módulo Wi-Fi u-blox NINA-W102) e os componentes da Tabela~\ref{tab:hardware}. O leitor RC522 lê cartões de proximidade da norma ISO/IEC 14443 por SPI. Os dois sensores HC-SR04 ficam um de cada lado da ombreira: o sensor~A deteta presença do lado de fora e o sensor~B do lado de dentro. Uma primeira versão tinha um servomotor a simular a fechadura, que foi retirado porque o pico de consumo ao mover-se fazia cair a ligação Wi-Fi; o estado da porta passou a ser indicado por LEDs (Secção~\ref{sec:limitacoes}).
+Each door uses an Arduino UNO WiFi Rev2 (ATmega4809 with a u-blox NINA-W102 Wi-Fi module) and the components in Table~\ref{tab:hardware}. The RC522 reads ISO/IEC 14443 cards over SPI. The two HC-SR04 sensors sit on either side of the door frame: sensor~A detects presence outside and sensor~B inside. An early version used a servo motor to emulate the lock; it was removed because its current spikes dropped the Wi-Fi connection, and the door state is now shown with LEDs.
 
 \begin{table}[!t]
 \centering
-\caption{Componentes de cada porta}
+\caption{Components of each door}
 \label{tab:hardware}
 \footnotesize
-\begin{tabular}{@{}L{2.6cm}L{4.0cm}l@{}}
+\begin{tabular}{@{}L{2.6cm}L{3.9cm}l@{}}
 \toprule
-Componente & Função & Pinos \\
+Component & Role & Pins \\
 \midrule
-Arduino UNO WiFi Rev2 & Controlo e ligação Wi-Fi 2,4\,GHz & -- \\
-Leitor RFID RC522 (SPI) & Lê o UID do cartão & 10, 0 \\
-HC-SR04 A & Presença do lado de fora & 2, 3 \\
-HC-SR04 B & Presença do lado de dentro & 4, 5 \\
-LED verde / vermelho & Porta aberta / trancada & 6, 7 \\
-Buzzer & Sinal sonoro de leitura e erro & 8 \\
-LCD 16$\times$2 (I2C) & Mensagens ao utilizador & SDA, SCL \\
+UNO WiFi Rev2 & Control and 2.4\,GHz Wi-Fi & -- \\
+RC522 reader (SPI) & Reads the card UID & 10, 0 \\
+HC-SR04 A & Presence outside & 2, 3 \\
+HC-SR04 B & Presence inside & 4, 5 \\
+Green / red LED & Door open / locked & 6, 7 \\
+Buzzer & Read and error beeps & 8 \\
+16$\times$2 LCD (I2C) & Messages to the user & SDA, SCL \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Software e processo de desenvolvimento}
+The firmware is written in C++ (1051 lines) with the MFRC522, WiFiNINA, ArduinoHttpClient and LiquidCrystal\_I2C libraries. The API is written in Python 3 with Flask, psycopg, PyJWT and bcrypt (1160 lines, 32 routes) and is hosted on Vercel, deployed automatically from GitHub. The PostgreSQL database has 11 tables, with its logic in stored functions and procedures. The Android app (Android 8.0+, 11 screens) uses Kotlin, Jetpack Compose, MVVM and Retrofit. The three-person team worked in a single Git repository with one folder per tier, using the API routes and JSON formats as the contract between tiers. All diagrams were written in Mermaid.
 
-O firmware foi escrito em C++ no Arduino IDE (1051 linhas), com as bibliotecas MFRC522, WiFiNINA, ArduinoHttpClient e LiquidCrystal\_I2C. A API foi escrita em Python 3 com Flask, psycopg, PyJWT e bcrypt (1160 linhas, 32 rotas) e está alojada no Vercel, com publicação automática a partir do GitHub. A base de dados é PostgreSQL, com 11 tabelas e a lógica em funções e procedimentos armazenados. A aplicação Android foi escrita em Kotlin com Jetpack Compose, arquitetura MVVM e Retrofit, para Android 8.0 ou superior, e tem 11 ecrãs. Todos os diagramas foram escritos em Mermaid e estão no repositório do projeto.
+\subsection{Architecture: the door executes, the API decides}
 
-O sistema foi desenvolvido por uma equipa de três pessoas, num único repositório Git com uma pasta por camada. O contrato entre camadas foi a API: as rotas e os formatos JSON que o Arduino e a aplicação usam. O desenvolvimento foi incremental, e cada alteração à API era publicada automaticamente no Vercel ao chegar ao ramo principal.
-
-\subsection{Arquitetura: a porta executa, a API decide}
-
-A ideia central da arquitetura é que a porta não sabe nada sobre regras. O Arduino lê o UID do cartão, envia-o à API e obedece à resposta: \code{abrir}, \code{fechar} ou \code{negado} com um motivo. Assim, revogar um cartão ou mudar um horário na aplicação tem efeito na leitura seguinte, em todas as portas, sem tocar no firmware (RNF1). A Fig.~\ref{fig:arquitetura} mostra as três camadas: a porta e a aplicação nunca falam diretamente, ambas pedem à API, que é a única a ler e escrever na base de dados. Esta separação segue o estilo REST~\cite{fielding2000rest}: recursos identificados por URL, operações HTTP sem estado e representações em JSON.
+The door knows nothing about rules. The Arduino reads the card UID, sends it to the API and obeys the answer: \code{abrir} (open), \code{fechar} (close) or \code{negado} (denied) with a reason. Revoking a card or changing a timetable in the app therefore takes effect on the next read, at every door, without touching the firmware (NFR1). As Fig.~\ref{fig:arquitetura} shows, the door and the app never talk to each other: both call the stateless REST API, which is the only tier that reads from and writes to the database.
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=0.92\textwidth]{01-arquitetura.png}
-\caption{Arquitetura do SmartAccess: a porta (Arduino) e a aplicação Android comunicam apenas com a API REST, que é a única camada com acesso à base de dados.}
+\includegraphics[width=0.74\textwidth]{01-arquitetura.png}
+\caption{SmartAccess architecture: the door (Arduino) and the Android app only talk to the REST API, the sole tier with database access.}
 \label{fig:arquitetura}
 \end{figure*}
 
-\subsection{A aula como entidade central}
+\subsection{The session as the central entity}
 
-Quando um cartão válido abre a sala, a API cria uma linha na tabela \code{aulas} com o dono e o registo de acesso que a originou. A partir daí, cada passagem detetada pelos sensores é associada a essa aula, e o cartão seguinte já não pergunta ``posso entrar?'' mas ``posso fechar esta aula?''. Cartões, portas e aulas têm cada um um ciclo de vida simples (Fig.~\ref{fig:estados}): um cartão novo fica \emph{pendente} até o administrador o associar a uma pessoa e aprovar, e pode depois ser \emph{revogado} a qualquer momento.
+When a valid card opens a room, the API inserts a row into the \code{aulas} (sessions) table holding the owner and the access record that created it. From then on, every passage detected by the sensors is attached to that session, and the next card read no longer asks ``may I come in?'' but ``may I close this session?''. Cards, doors and sessions each follow a simple life cycle (Fig.~\ref{fig:estados}): a new card is \emph{pending} until the administrator assigns it to a person and approves it, and it can later be \emph{revoked} at any time.
 
 \begin{figure}[!t]
 \centering
-\includegraphics[width=\columnwidth]{07-estados.png}
-\caption{Estados de um cartão, de uma porta e de uma aula.}
+\includegraphics[width=0.92\columnwidth]{07-estados.png}
+\caption{States of a card, a door and a session.}
 \label{fig:estados}
 \end{figure}
 
-\subsection{Modelo de dados}
+\subsection{Data model}
 
-A base de dados tem 11 tabelas (Fig.~\ref{fig:dados}). As regras críticas são garantidas na própria base de dados, e não só no código da API, para que se mantenham mesmo com pedidos simultâneos (RNF6): (i)~a tabela \code{registos\_acesso} só aceita inserções, porque um \emph{trigger} rejeita \code{UPDATE} e \code{DELETE} (RF6); (ii)~um índice único parcial (\code{WHERE fim IS NULL}) impede duas aulas abertas na mesma porta, e se dois cartões forem lidos ao mesmo tempo o segundo pedido recebe HTTP~409; (iii)~outro índice único parcial impede mais do que um administrador ativo; (iv)~restrições \code{CHECK} garantem que um cartão ativo tem dono, que os UID são hexadecimais e que a hora de fim de um horário é posterior à de início; e (v)~remover uma pessoa não apaga a linha, apenas a marca como removida e revoga os seus cartões, para o histórico continuar completo.
+The database has 11 tables (Fig.~\ref{fig:dados}). Critical rules are enforced by the database and not only by the API, so that they hold under concurrent requests (NFR6): (i)~the access log table only accepts inserts, since a trigger rejects \code{UPDATE} and \code{DELETE} (FR6); (ii)~a partial unique index (\code{WHERE fim IS NULL}) forbids two open sessions on the same door, so if two cards are read at once the second request gets HTTP~409; (iii)~another partial unique index allows only one active administrator; (iv)~\code{CHECK} constraints ensure that an active card has an owner, that UIDs are hexadecimal and that a timetable ends after it starts; and (v)~deleting a person only marks the row as removed and revokes their cards, so that the history remains complete.
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=0.78\textwidth]{08-modelo-dados.png}
-\caption{Modelo entidade-relacionamento da base de dados (11 tabelas).}
+\includegraphics[width=0.52\textwidth]{08-modelo-dados.png}
+\caption{Entity-relationship model of the database (11 tables).}
 \label{fig:dados}
 \end{figure*}
 
-\subsection{Registo automático das portas}
+\subsection{Automatic door registration}
 
-O código do firmware não contém nenhum identificador da porta, só a rede Wi-Fi (RNF2). No primeiro arranque, o Arduino envia o seu endereço MAC à API e recebe uma chave aleatória de 256 bits, que grava na EEPROM. A API guarda apenas o SHA-256 dessa chave~\cite{fips1804} e cria um alerta de porta nova; a porta fica pendente até o administrador a aprovar na aplicação. Se a API deixar de reconhecer a chave, o Arduino apaga-a e regista-se de novo. A configuração devolvida à porta inclui a aula que estiver a decorrer, pelo que, se o Arduino reiniciar a meio de uma aula, retoma-a com o mesmo dono e a mesma contagem. A Fig.~\ref{fig:registo} mostra a sequência completa. Esta abordagem evita uma chave partilhada por todas as portas, que é uma das más práticas mais frequentes em dispositivos IoT~\cite{roman2013iotsec}: se uma porta for comprometida, basta revogá-la na aplicação, sem afetar as restantes.
+The firmware contains no door identifier, only the Wi-Fi credentials (NFR2). On first boot, the Arduino sends its MAC address to the API and receives a random 256-bit key, which it stores in EEPROM. The API keeps only the SHA-256 hash of that key and raises a ``new door'' alert; the door stays pending until the administrator approves it in the app. If the API stops recognising the key, the Arduino erases it and registers again. The configuration returned to the door includes any ongoing session, so an Arduino that reboots mid-class resumes it with the same owner and count (Fig.~\ref{fig:registo}). Because there is no key shared by all doors, a compromised door can be revoked in the app without affecting the others.
 
 \begin{figure}[!t]
 \centering
-\includegraphics[width=\columnwidth]{04-registo-dispositivo.png}
-\caption{Registo de uma porta nova pelo endereço MAC e aprovação pelo administrador.}
+\includegraphics[width=0.92\columnwidth]{04-registo-dispositivo.png}
+\caption{Registration of a new door by MAC address and approval by the administrator.}
 \label{fig:registo}
 \end{figure}
 
-\subsection{Regra de decisão}
+\subsection{Decision rule}
 
-O pedido \code{POST /api/access} aplica as regras da Fig.~\ref{fig:regra} por ordem, e a primeira condição verdadeira decide. A ordem é importante: o teste ``é o dono da aula?'' vem antes do estado do cartão e do horário, para que a docente do exemplo da Secção~I consiga fechar a sua aula mesmo depois de o horário terminar. Um cartão desconhecido é guardado como pendente, para o administrador o poder associar a uma pessoa sem ter de copiar o UID à mão. O horário aplicável é o do próprio cartão, se o administrador lhe tiver definido janelas próprias, ou o do perfil, seguindo o modelo RBAC~\cite{sandhu1996rbac}. Toda a decisão corre numa única transação da base de dados.
+The \code{POST /api/access} endpoint applies the checks of Fig.~\ref{fig:regra} in order, and the first one that holds decides. Order matters: ``is this the session owner?'' comes before the card state and the timetable, so that the lecturer in the example of Section~I can close her own session even after her time slot has ended. An unknown card is stored as pending, so the administrator can assign it to a person without typing the UID by hand. The applicable timetable is the card's own, if the administrator has defined one, or otherwise its role's. The whole decision runs in a single database transaction.
 
 \begin{figure}[!t]
 \centering
-\includegraphics[height=0.62\textheight]{02-regra-decisao.png}
-\caption{Regra de decisão aplicada a cada leitura de cartão.}
+\includegraphics[height=0.42\textheight]{02-regra-decisao.png}
+\caption{Decision rule applied to every card read.}
 \label{fig:regra}
 \end{figure}
 
-A Fig.~\ref{fig:aula} mostra uma aula completa: abertura com cartão, contagem de passagens e fecho pelo dono. Ao fechar, se a contagem ainda tiver pessoas dentro, a API conclui que os sensores falharam saídas (quem fecha a sala é o último a sair), repõe a contagem a zero e cria o alerta \code{saida\_nao\_detetada}.
+Fig.~\ref{fig:aula} shows a full session: opening with a card, counting passages and closing by the owner. If the count still shows people inside at closing time, the API assumes that the sensors missed some exits (the person locking the room is the last to leave), resets the count to zero and raises the \code{saida\_nao\_detetada} (exit not detected) alert.
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=0.72\textwidth]{03-sequencia-aula.png}
-\caption{Sequência de uma aula aberta e fechada com cartão.}
+\includegraphics[width=0.48\textwidth]{03-sequencia-aula.png}
+\caption{Sequence of a session opened and closed with a card.}
 \label{fig:aula}
 \end{figure*}
 
-\subsection{Contagem de passagens com dois sensores}
+\subsection{Counting passages with two sensors}
 
-\emph{Calibração.} No arranque, com a porta livre, cada sensor mede 10 vezes a distância à ombreira em frente. Um sensor passa a ``ocupado'' quando mede menos do que essa referência menos 45\,cm. Um estado só muda após duas leituras seguidas iguais, o que filtra ecos falsos isolados, e os dois sensores são lidos com 10\,ms de intervalo, para o eco de um não chegar ao outro.
+\emph{Calibration.} At start-up, with the doorway clear, each sensor takes 10 distance readings to the opposite frame. A sensor is considered ``occupied'' when it measures less than this baseline minus 45\,cm. A state only changes after two consecutive identical readings, which filters out spurious echoes, and the sensors are fired 10\,ms apart so that one does not receive the other's echo.
 
-\emph{Sentido da passagem.} O algoritmo segue o lado em que a pessoa está (Fig.~\ref{fig:contagem}): só o sensor A tapado significa ``fora'' e só o B tapado significa ``dentro''. Cada mudança de fora para dentro conta uma entrada e cada mudança de dentro para fora conta uma saída. Assim, quem chega à porta e volta para trás não conta. A passagem termina quando ambos os sensores ficam livres durante 250\,ms, ou ao fim de 5\,s sem mudanças.
+\emph{Direction.} The algorithm tracks the side the person is on (Fig.~\ref{fig:contagem}): only A covered means ``outside'' and only B covered means ``inside''. A change from outside to inside counts as an entry and the reverse as an exit, so someone who approaches the door and turns back is not counted. A passage ends when both sensors stay clear for 250\,ms, or after 5\,s without changes.
 
 \begin{figure}[!t]
 \centering
-\includegraphics[width=\columnwidth]{06-contagem-passagens.png}
-\caption{Máquina de estados da contagem de passagens.}
+\includegraphics[width=0.92\columnwidth]{06-contagem-passagens.png}
+\caption{State machine for counting passages.}
 \label{fig:contagem}
 \end{figure}
 
-\emph{Envio sem perder passagens.} Um pedido HTTPS bloqueia o ciclo do Arduino entre 0,3 e 1\,s, e durante esse tempo os sensores não são lidos (RNF4). Por isso, as passagens são guardadas numa fila local de até 32 eventos, enviada só quando a porta está livre há 700\,ms. Com a sala trancada, os sensores são ignorados, para não contar quem passa no corredor; se a API receber uma entrada sem aula a decorrer, cria o alerta \code{entrada\_sem\_acesso}.
+\emph{Sending without losing passages.} An HTTPS request blocks the Arduino loop for 0.3--1\,s, during which the sensors are not read (NFR4). Passages are therefore queued locally (up to 32 events) and sent only after the doorway has been clear for 700\,ms. While the room is locked, the sensors are ignored so that people walking along the corridor are not counted; if the API receives an entry with no open session, it raises the \code{entrada\_sem\_acesso} (entry without access) alert.
 
-\subsection{Abertura remota}
+\subsection{Remote opening}
 
-A API não consegue contactar o Arduino diretamente, porque este está numa rede local atrás de NAT. A abertura remota usa, por isso, uma fila de comandos (Fig.~\ref{fig:remota}): a aplicação cria um comando e o Arduino, que consulta a API a cada 2\,s, executa-o e confirma. Essa consulta periódica serve também para a API saber que a porta está ligada. Um comando com mais de um minuto expira, para que um pedido antigo não abra a porta mais tarde.
+The API cannot reach the Arduino directly, because it sits on a local network behind NAT. Remote opening therefore relies on a command queue (Fig.~\ref{fig:remota}): the app creates a command, and the Arduino, which polls the API every 2\,s, executes and acknowledges it. The same polling lets the API know that the door is online. Commands older than one minute expire, so that a stale request cannot open the door later.
 
 \begin{figure}[!t]
 \centering
-\includegraphics[width=\columnwidth]{05-abertura-remota.png}
-\caption{Abertura remota com fila de comandos.}
+\includegraphics[width=0.92\columnwidth]{05-abertura-remota.png}
+\caption{Remote opening through a command queue.}
 \label{fig:remota}
 \end{figure}
 
-\subsection{Segurança}
-\label{sec:seguranca}
+\subsection{Security}
 
-Seguindo as recomendações de~\cite{roman2013iotsec,sicari2015iotsec}, cada porta autentica-se com uma chave própria, e não com uma chave partilhada. A Tabela~\ref{tab:seguranca} resume os mecanismos usados.
+Table~\ref{tab:seguranca} lists the security mechanisms. The most important design choice is that each door authenticates with its own key rather than with a key shared by all devices.
 
 \begin{table}[!t]
 \centering
-\caption{Mecanismos de segurança}
+\caption{Security mechanisms}
 \label{tab:seguranca}
 \footnotesize
 \begin{tabular}{@{}L{3.6cm}L{4.1cm}@{}}
 \toprule
-Mecanismo & Protege contra \\
+Mechanism & Protects against \\
 \midrule
-Chave de 256 bits por porta, guardada como SHA-256~\cite{fips1804} & Portas falsas a enviar eventos; fuga da base de dados \\
-Aprovação manual de portas e cartões novos & Dispositivos e cartões desconhecidos \\
-Token JWT~\cite{rfc7519} com validade de 12\,h & Pedidos sem autenticação na aplicação \\
-Palavra-passe com bcrypt~\cite{provos1999bcrypt} & Leitura das palavras-passe numa fuga \\
-HTTPS em todas as ligações & Escuta e alteração dos pedidos \\
-Comandos remotos expiram após 1\,min & Abertura tardia por um pedido antigo \\
-Segredos fora do Git (\code{.env}) & Fuga de credenciais pelo código \\
+Per-door 256-bit key, stored as SHA-256 & Fake doors sending events; database leaks \\
+Manual approval of new doors and cards & Unknown devices and cards \\
+JWT token valid for 12\,h & Unauthenticated app requests \\
+Passwords hashed with bcrypt & Password disclosure after a leak \\
+HTTPS on every connection & Eavesdropping and tampering \\
+Remote commands expire after 1\,min & Late opening by a stale request \\
+Secrets kept out of Git (\code{.env}) & Credential leaks through the code \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Aplicação Android}
+\subsection{Android application}
 
-A aplicação é a única interface de gestão do sistema e destina-se ao administrador. Segue a arquitetura MVVM: cada ecrã em Jetpack Compose tem um \emph{ViewModel} que chama a API através de uma interface Retrofit, e o token JWT é guardado em DataStore e enviado no cabeçalho \code{Authorization} de cada pedido; se a API responder 401, a sessão termina e a aplicação volta ao ecrã de início de sessão. A navegação tem cinco separadores. O \emph{Painel} mostra o estado de cada porta (aberta, trancada ou sem ligação), o número de pessoas dentro e um botão para a abrir remotamente. As \emph{Aulas} listam os períodos de uso, com dono, duração, entradas e saídas. Os \emph{Registos} mostram todas as tentativas de acesso, com filtros por data, pessoa e resultado. A \emph{Gestão} agrupa pessoas, cartões, horários por perfil e portas: é aqui que o administrador associa um cartão pendente a uma pessoa, define as janelas próprias de um cartão ou aprova uma porta nova. Os \emph{Alertas} mostram as situações anómalas por resolver. No primeiro arranque, se ainda não existir administrador, a aplicação mostra um ecrã para o criar; só pode existir um. Funcionários e docentes não têm conta na aplicação: são apenas nomes associados a cartões, o que reduz a superfície de ataque e evita gerir palavras-passe de dezenas de pessoas.
+The app is the only management interface and is meant for the administrator. Each Jetpack Compose screen has a \emph{ViewModel} that calls the API through Retrofit; the JWT is kept in DataStore and sent in the \code{Authorization} header, and a 401 response ends the session. Five tabs are available: \emph{Dashboard} (state of each door, people inside and a remote-open button), \emph{Sessions} (owner, duration, entries and exits), \emph{Logs} (every attempt, filterable by date, person and outcome), \emph{Management} (people, cards, role timetables and doors, where pending cards are assigned and new doors approved) and \emph{Alerts}. Staff and lecturers have no account: they are just names linked to cards, which shrinks the attack surface and avoids managing dozens of passwords.
 
-\subsection{Método de avaliação}
+\subsection{Evaluation method}
 
-Avaliámos o sistema em três frentes. Primeiro, \emph{testes funcionais da API}: para cada rota, um caso de sucesso e um caso de insucesso, verificando o código HTTP e o corpo da resposta, numa coleção Postman guardada no repositório. Segundo, \emph{testes do firmware}: o Monitor Série do Arduino aceita comandos que simulam um cartão, uma entrada ou uma saída, o que permitiu testar a regra de decisão e a contagem sem depender de cartões físicos. Terceiro, \emph{testes integrados} de ponta a ponta com a porta montada: cartão, Arduino, API, base de dados e aplicação.
+We evaluated the system with (i)~\emph{API functional tests} in a Postman collection, checking the HTTP status and body; (ii)~\emph{firmware tests}, through Serial Monitor commands that simulate a card, an entry or an exit without physical cards; and (iii)~\emph{end-to-end tests} with the assembled door, API, database and app.
 
 % =====================================================================
-\section{Resultados}
+\section{Results}
 \label{sec:resultados}
 % =====================================================================
 
-\subsection{Testes funcionais da API}
+\subsection{API functional tests}
 
-A coleção Postman tem 54 pedidos e cobre 27 das 32 rotas da API (84\,\%), com um caso de sucesso e um de insucesso por rota (Tabela~\ref{tab:testes}). As cinco rotas sem teste são as duas de configuração inicial, usadas uma única vez para criar o administrador, e as três de remoção. A coleção executa-se contra uma base de dados de teste recém-criada, para que os resultados não dependam de dados anteriores, e o critério de aceitação é 54 de 54 pedidos com o resultado esperado. O teste de \code{POST /api/access} percorre o ciclo completo de uma aula: o mesmo cartão abre a porta e, num segundo pedido, fecha-a, recebendo o resumo com a duração, as entradas e as saídas.
+The Postman collection holds 54 requests covering 27 of the 32 API routes (84\,\%), with one success and one failure case per route (Table~\ref{tab:testes}). The five untested routes are the two one-off setup routes used to create the administrator and the three deletion routes. The collection runs against a freshly created test database, so results do not depend on earlier data, and the acceptance criterion is 54 out of 54 requests with the expected outcome. The \code{POST /api/access} test walks through a whole session: the same card opens the door and, in a second request, closes it and receives a summary with duration, entries and exits.
 
 \begin{table}[!t]
 \centering
-\caption{Cobertura dos testes funcionais por grupo de rotas}
+\caption{Functional test coverage per route group}
 \label{tab:testes}
 \footnotesize
-\begin{tabular}{@{}L{2.3cm}ccL{3.0cm}@{}}
+\begin{tabular}{@{}L{2.4cm}ccL{2.9cm}@{}}
 \toprule
-Grupo & Rotas & Testes & Exemplos de insucesso \\
+Group & Routes & Tests & Failure examples \\
 \midrule
-Geral e autenticação & 3 & 6 & Palavra-passe errada; sem token \\
-Dispositivo (Arduino) & 5 & 10 & MAC inválido; cartão desconhecido; chave inválida \\
-Portas, registos, cartões, alertas, pessoas & 14 & 28 & Fim antes do início; cartão repetido \\
-Aulas e horários & 5 & 10 & Porta inexistente; perfil inválido \\
+General and auth & 3 & 6 & Wrong password; no token \\
+Device (Arduino) & 5 & 10 & Invalid MAC; unknown card; invalid key \\
+Doors, logs, cards, alerts, people & 14 & 28 & End before start; duplicate card \\
+Sessions and timetables & 5 & 10 & Unknown door; invalid role \\
 \midrule
 Total & 27 & 54 & \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Cenários integrados}
+\subsection{End-to-end scenarios}
 
-A Tabela~\ref{tab:cenarios} lista os cenários de teste de ponta a ponta. Em cada um confirma-se o resultado em três pontos: no LCD e LEDs da porta, na resposta da API e na aplicação. Cada cenário corresponde a uma situação que uma fechadura RFID comum não deteta ou não trata.
+Table~\ref{tab:cenarios} lists the end-to-end scenarios. In each one the outcome is checked at three points: the door's LCD and LEDs, the API response and the app. Each scenario is a situation that an ordinary RFID lock either misses or cannot handle.
 
 \begin{table}[!t]
 \centering
-\caption{Cenários integrados e resultado esperado}
+\caption{End-to-end scenarios and expected outcome}
 \label{tab:cenarios}
 \footnotesize
-\begin{tabular}{@{}lL{2.9cm}L{4.0cm}@{}}
+\begin{tabular}{@{}lL{3.3cm}L{3.6cm}@{}}
 \toprule
-\# & Cenário & Resultado esperado \\
+\# & Scenario & Expected outcome \\
 \midrule
-C1 & Docente abre dentro do horário & Porta abre; nova aula com a docente como dona \\
-C2 & Dono fecha fora do horário & Aula fechada; resumo com duração e contagens \\
-C3 & Outro docente tenta fechar & Negado (\code{aula\_a\_decorrer}); aula continua \\
-C4 & Funcionário fecha com pessoas dentro & Aula fechada; alerta \code{saida\_nao\_detetada} \\
-C5 & Três tentativas negadas em 5\,min & Cartão pendente; um alerta de tentativas \\
-C6 & Entrada com a sala trancada & Alerta \code{entrada\_sem\_acesso} \\
-C7 & Porta sem comunicação (90\,s) & Porta marcada sem ligação; alerta \\
-C8 & Porta nova ligada à rede & Pendente até ser aprovada na aplicação \\
-C9 & Abertura remota & Porta abre em cerca de 2\,s; confirmação \\
-C10 & Reinício a meio de uma aula & Retoma a aula com o mesmo dono e contagem \\
-C11 & Comando remoto expirado & A porta não abre \\
-C12 & Cartão revogado & Negado na primeira leitura seguinte \\
+S1 & Lecturer opens in time slot & Door opens; session owned by her \\
+S2 & Owner closes after slot & Session closed; summary returned \\
+S3 & Other lecturer tries to close & Denied; session continues \\
+S4 & Staff closes, people inside & Closed; missed-exit alert \\
+S5 & 3 denials within 5\,min & Card set to pending; one alert \\
+S6 & Entry into locked room & Entry-without-access alert \\
+S7 & Door silent for 90\,s & Door marked offline; alert \\
+S8 & New door connects & Pending until approved in the app \\
+S9 & Remote opening & Opens in about 2\,s; acknowledged \\
+S10 & Reboot mid-session & Resumed with same owner and count \\
+S11 & Expired command & Door does not open \\
+S12 & Revoked card & Denied on the very next read \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Problemas de engenharia encontrados}
+\subsection{Engineering problems}
 
-Durante o desenvolvimento encontrámos cinco problemas que obrigaram a mudar o desenho (Tabela~\ref{tab:problemas}). Ficam registados porque são comuns em projetos IoT semelhantes, onde a fiabilidade da ligação é uma limitação conhecida~\cite{marques2019review}. Para medir tempos de resposta, a API devolve em cada pedido o cabeçalho \code{Server-Timing}, com o tempo total e o tempo gasto a ligar à base de dados.
+Five problems forced design changes during development (Table~\ref{tab:problemas}); we report them because unreliable connectivity is a common obstacle in similar low-cost IoT systems.
 
 \begin{table}[!t]
 \centering
-\caption{Problemas encontrados e soluções adotadas}
+\caption{Problems found and solutions adopted}
 \label{tab:problemas}
 \footnotesize
 \begin{tabular}{@{}L{2.3cm}L{2.4cm}L{2.9cm}@{}}
 \toprule
-Problema & Causa & Solução \\
+Problem & Cause & Solution \\
 \midrule
-Wi-Fi caía ao abrir a porta & Pico de consumo do servomotor & Servo retirado; estado por LEDs \\
-Pedidos do Arduino 1--2\,s mais lentos & Novo \emph{handshake} TLS em cada pedido & Ligação HTTPS reutilizada (\emph{keep-alive}) \\
-Pedidos à API $\approx$1\,s mais lentos & Nova ligação à base de dados por pedido & Ligação partilhada e reutilizada \\
-Passagens não contadas & HTTPS bloqueia a leitura dos sensores & Fila local; envio com a porta livre \\
-RC522 deixava de responder & Ruído ou mau contacto & Verificação a cada 10\,s e reinício \\
+Wi-Fi drops on opening & Servo current spikes & Servo removed; LEDs \\
+Slow Arduino requests & TLS handshake each time & Keep-alive connection \\
+Slow API requests & New DB connection each time & Reused connection \\
+Missed passages & HTTPS blocks sensors & Local queue \\
+RC522 hangs & Noise, loose contact & Check every 10\,s \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Plano de testes de desempenho}
+\subsection{Performance test plan}
 
-Os testes anteriores verificam se o sistema faz o que deve. Para responder de forma quantitativa a QI1 e QI3, definimos três testes de desempenho, a executar na próxima fase do projeto (Tabela~\ref{tab:desempenho}). Os valores-objetivo são os que consideramos aceitáveis numa sala de aula; até à data da escrita deste artigo não foram ainda registados resultados medidos, pelo que não os apresentamos.
+The tests above check that the system does what it should. To answer RQ1 and RQ3 quantitatively, we defined three performance tests for the next phase of the project (Table~\ref{tab:desempenho}). The targets are what we consider acceptable in a classroom; at the time of writing no measurements had been recorded, so none are reported.
 
 \begin{table}[!t]
 \centering
-\caption{Testes de desempenho planeados}
+\caption{Planned performance tests}
 \label{tab:desempenho}
 \footnotesize
 \begin{tabular}{@{}L{1.5cm}L{3.6cm}L{2.5cm}@{}}
 \toprule
-Teste & Procedimento & Objetivo \\
+Test & Procedure & Target \\
 \midrule
-T1. Contagem & 100 passagens anotadas à mão por 5 pessoas, em 4 situações, mais 20 aproximações em que a pessoa volta para trás & $\geq$95\,\% com uma pessoa de cada vez; 0 falsas contagens \\
-T2. Resposta ao cartão & 50 leituras alternando abrir e fechar; registo do tempo e do \code{Server-Timing} & Mediana $\leq$1\,s com ligação aberta \\
-T3. Abertura remota & 20 aberturas remotas pela aplicação & Máximo $\leq$3\,s \\
+T1. Counting & 100 hand-labelled passages (5 people) plus 20 turn-backs & $\geq$95\,\% correct; 0 false counts \\
+T2. Card response & 50 reads alternating open and close & Median $\leq$1\,s \\
+T3. Remote & 20 remote openings from the app & Maximum $\leq$3\,s \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 % =====================================================================
-\section{Discussão}
+\section{Discussion}
 \label{sec:discussao}
 % =====================================================================
 
-\subsection{Resposta às questões de investigação}
+\subsection{Research questions}
 
-\emph{QI1 (decisão fora do microcontrolador).} Sim, com custos que tivemos de gerir. Centralizar a decisão na API cumpriu o objetivo de mudar regras sem tocar nas portas: o mesmo firmware serve qualquer porta, e um cartão revogado na aplicação deixa de abrir na leitura seguinte (cenário C12). Ho \emph{et al.}~\cite{ho2016smartlocks} mostraram que a revogação é precisamente um dos pontos fracos das fechaduras inteligentes comerciais que guardam as permissões localmente. O custo é a latência de rede em cada leitura e o bloqueio dos sensores durante os pedidos, que reduzimos reutilizando ligações e enviando as passagens só com a porta livre.
+\emph{RQ1 (decisions off the microcontroller).} Yes, at a cost we had to manage. Centralising decisions in the API met the goal of changing rules without touching the doors: the same firmware serves any door, and a card revoked in the app stops working on the next read (S12). The price is network latency on every read and sensor blackouts during requests, which we reduced by reusing connections and sending passages only when the doorway is clear.
 
-\emph{QI2 (modelo de dados).} A entidade aula responde à pergunta ``quem é o responsável por esta sala agora?'' com uma única consulta: a aula aberta da porta, garantidamente única pelo índice parcial. Pusemos as regras críticas na base de dados porque o Vercel trata pedidos em paralelo, e uma verificação feita apenas em Python não impediria duas aberturas simultâneas.
+\emph{RQ2 (data model).} The session entity answers ``who is responsible for this room now?'' with a single query: the door's open session, guaranteed unique by the partial index. We placed critical rules in the database because Vercel serves requests in parallel, and a check written only in Python would not prevent two simultaneous openings.
 
-\emph{QI3 (contagem com dois sensores).} Parcialmente. O algoritmo distingue o sentido, ignora quem volta para trás e assinala as incoerências que consegue detetar, mas não resolve duas pessoas lado a lado, que os sensores veem como um só obstáculo. A nossa resposta foi tornar o erro visível em vez de o esconder: uma sala fechada com pessoas contadas gera um alerta e repõe a contagem.
+\emph{RQ3 (two-sensor counting).} Partially. The algorithm detects direction, ignores people who turn back and flags the inconsistencies it can see, but it cannot separate two people walking side by side, whom the sensors perceive as a single obstacle. Our answer was to make the error visible rather than hide it: closing a room with people still counted inside raises an alert and resets the count.
 
-\subsection{O que o sistema resolve}
+\subsection{What the system solves}
 
-Em comparação com a chave física, o SmartAccess traz quatro ganhos concretos. Primeiro, \emph{segurança da sala}: só abre a porta quem tem um cartão ativo, associado a uma pessoa e dentro do seu horário, e o administrador escolhe, pessoa a pessoa, a que portas e horas cada um tem acesso. Segundo, \emph{responsabilização}: cada abertura fica ligada a um dono, e o registo imutável permite saber sempre quem abriu, quem fechou e quantas pessoas passaram. Terceiro, \emph{gestão rápida}: um cartão perdido é revogado na aplicação em segundos, sem trocar fechaduras. Quarto, \emph{deteção de anomalias}: tentativas negadas repetidas, entradas com a sala trancada, saídas não detetadas e portas sem comunicação geram alertas que uma fechadura comum não daria.
+Compared with a physical key, SmartAccess brings four gains: \emph{room security}, since only an active card used within its timetable opens the door; \emph{accountability}, since each opening has an owner and the append-only log shows who opened, who closed and how many people passed; \emph{fast management}, since a lost card is revoked in seconds without changing locks; and \emph{anomaly detection}, through alerts that an ordinary lock would never raise.
 
-\subsection{Falhas e limitações}
+\subsection{Weaknesses and limitations}
 \label{sec:limitacoes}
 
-\emph{O cartão pode ser emprestado.} A falha mais importante não é técnica: o sistema identifica o cartão, não a pessoa. Se um docente emprestar o cartão a um aluno, o aluno entra com as permissões do docente e o registo atribui a entrada ao docente. Esta limitação é comum a todos os sistemas de fator único~\cite{juels2006survey}. A contagem de pessoas ajuda a detetar alguns casos, mas não os impede. Um segundo fator, como um PIN, a biometria~\cite{jain2004biometric} ou o reconhecimento facial~\cite{khabarlak2020mobile}, resolveria o problema à custa de custo e de privacidade.
+Table~\ref{tab:falhas} summarises the known weaknesses. \emph{Cards can be lent.} The most important one is not technical: the system identifies the card, not the person. A lecturer who lends a card to a student lets the student in with the lecturer's rights, and the log credits the lecturer. Counting helps to spot some cases but does not prevent them; a second factor (PIN or biometrics) would, at the cost of money and privacy.
 
-\emph{O UID do cartão não é um segredo.} O sistema autentica o cartão apenas pelo identificador, que pode ser lido e copiado por qualquer leitor próximo~\cite{juels2006survey}. A cifra dos cartões MIFARE Classic, muito comuns, foi quebrada~\cite{garcia2008mifare}, e mesmo cartões com criptografia são vulneráveis a ataques de retransmissão com telemóveis~\cite{francis2010relay,klee2020nfcgate}. Usar cartões com autenticação criptográfica (por exemplo, MIFARE DESFire) e protocolos de limitação de distância~\cite{hancke2005distance} reduziria este risco.
+\emph{The UID is not a secret.} Cards are authenticated by their identifier alone, which any nearby reader can read and copy. Cards with cryptographic authentication (e.g.\ MIFARE DESFire) would reduce this risk.
 
-\emph{Sem rede, a porta não abre.} Retirámos o modo sem rede para manter a decisão num só ponto. Uma falha da rede da escola ou do servidor deixa a sala fechada para todos, incluindo o administrador. A configuração já prevê uma lista de cartões de administrador e funcionário para um modo sem rede, que poderia ser reativada.
+\emph{No network, no access.} With decisions kept in one place, a network or server failure locks everyone out, administrator included; a limited offline mode for administrator and staff cards could be re-enabled.
 
-\emph{Erros de contagem.} Duas pessoas lado a lado contam como uma, e um objeto parado à porta (por exemplo, uma mochila) pode bloquear a contagem. Os sensores ultrassónicos são também sensíveis à largura da porta e à altura de montagem.
+\emph{Counting and hardware errors.} Two people side by side count as one, a backpack left in the doorway can stall counting, and ultrasonic sensors are sensitive to door width and mounting height. The RC522 occasionally stopped responding, and a power cut wipes the Arduino's state, although the session is restored from the API.
 
-\emph{Erros e falhas de hardware.} O leitor RC522 deixou de responder algumas vezes por ruído ou mau contacto, o que obrigou a uma verificação periódica. Uma falha de energia apaga o estado do Arduino, embora a aula seja retomada a partir da API.
-
-\emph{Não há fechadura física.} Depois de retirarmos o servo, a porta indica o estado mas não tranca. Uma fechadura eletromagnética com alimentação própria resolveria o problema do consumo.
-
-\emph{Um único administrador e verificações a pedido.} Um só administrador simplifica o modelo mas cria um ponto único de gestão. Sem tarefas agendadas no alojamento gratuito, o alerta de porta sem comunicação só é criado quando a aplicação pede o estado do sistema.
-
-A Tabela~\ref{tab:falhas} resume estas falhas, o seu impacto e a mitigação que o sistema já tem ou que propomos. Note-se que várias delas, como o empréstimo de cartões e o funcionamento sem rede, são também apontadas como problemas em aberto nas fechaduras inteligentes comerciais~\cite{ho2016smartlocks,wu2023smartlocks}, o que indica que não são específicas da nossa implementação.
+\emph{No physical lock, single administrator.} Since the servo was removed, the door shows its state but does not lock. A single administrator is a single point of management, and without scheduled jobs the offline-door alert is only raised when the app requests the system status.
 
 \begin{table}[!t]
 \centering
-\caption{Falhas conhecidas, impacto e mitigação}
+\caption{Known weaknesses, impact and mitigation}
 \label{tab:falhas}
 \footnotesize
-\begin{tabular}{@{}L{1.9cm}L{2.5cm}L{3.3cm}@{}}
+\begin{tabular}{@{}L{2.0cm}L{2.1cm}L{3.6cm}@{}}
 \toprule
-Falha & Impacto & Mitigação (atual / proposta) \\
+Weakness & Impact & Current / proposed fix \\
 \midrule
-Cartão emprestado & Entra quem não devia; registo atribuído ao dono do cartão & Atual: contagem e alertas. Proposta: PIN ou biometria \\
-Cópia do UID & Um clone abre a porta como o original & Proposta: cartões DESFire com autenticação criptográfica \\
-Cartão perdido & Quem o encontra tem acesso & Atual: revogação imediata na aplicação \\
-Falha de rede ou servidor & Ninguém abre a porta & Proposta: modo sem rede só para admin e funcionários \\
-Duas pessoas lado a lado & Contagem por defeito & Atual: alerta e reposição ao fechar \\
-Falha do leitor RC522 & Cartões não lidos & Atual: verificação a cada 10\,s e reinício \\
-Falha de energia & Porta reinicia & Atual: aula retomada a partir da API \\
+Lent card & Wrong person enters & Counting, alerts / PIN or biometrics \\
+Cloned UID & Clone opens the door & -- / DESFire cards \\
+Lost card & Finder gains access & Instant revocation / -- \\
+Network failure & Nobody can enter & -- / limited offline mode \\
+Side-by-side passage & Undercount & Alert and reset / -- \\
+RC522 failure & Cards not read & Periodic reset / -- \\
+Power cut & Door reboots & Session restored / -- \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Ameaças à validade}
+\subsection{Threats to validity}
 
-\emph{Validade interna:} os testes funcionais verificam cada rota isoladamente, e os cenários integrados foram executados pela própria equipa, que conhece o sistema. \emph{Validade externa:} testámos uma única porta, num único tipo de ombreira. \emph{Validade de construção:} não medimos ainda a precisão da contagem com pessoas reais nem a latência sob carga, pelo que as afirmações sobre a contagem são qualitativas.
+\emph{Internal:} functional tests check each route in isolation, and the end-to-end scenarios were run by the team that built the system. \emph{External:} we tested a single door with a single type of frame. \emph{Construct:} counting accuracy with real people and latency under load have not yet been measured, so our claims about counting are qualitative.
 
 % =====================================================================
-\section{Conclusão e Trabalho Futuro}
+\section{Conclusion and Future Work}
 \label{sec:conclusao}
 % =====================================================================
 
-Este artigo apresentou o SmartAccess, um sistema de controlo de acesso a salas de aula que substitui a chave física por cartões RFID com permissões por perfil e por horário, e que trata cada abertura como uma aula com dono, contagem de pessoas e registo imutável. Mostrámos que, ao concentrar toda a decisão na API e deixar à porta apenas a leitura dos sensores, uma porta com um Arduino de baixo custo passa a responder a três perguntas: quem pode abrir, quem pode fechar e quantas pessoas estão dentro. O mesmo firmware serve qualquer porta, as regras mudam na aplicação sem reprogramar nada, e as regras críticas são garantidas pela própria base de dados.
+This paper presented SmartAccess, a classroom access control system that replaces physical keys with RFID cards whose permissions depend on role and timetable, and that treats each opening as a session with an owner, a people count and an append-only log. By concentrating every decision in the API, a low-cost Arduino door can answer who may open, who may close and how many people are inside, while rules change in the app without reprogramming anything.
 
-O sistema não é, no entanto, uma solução completa de segurança: o cartão pode ser emprestado ou copiado, a porta depende da rede e a contagem falha com pessoas lado a lado. Como trabalho futuro, propomos: (i)~executar os testes de desempenho da Tabela~\ref{tab:desempenho} com pessoas reais e em várias portas; (ii)~acrescentar um segundo fator de autenticação, como PIN ou biometria, para reduzir o empréstimo de cartões; (iii)~usar cartões com autenticação criptográfica ou o NFC do telemóvel; (iv)~reativar um modo sem rede limitado aos cartões de administrador e funcionário; (v)~instalar uma fechadura eletromagnética com alimentação própria; e (vi)~enviar os alertas como notificações na aplicação.
+SmartAccess is not, however, a complete security solution: cards can be lent or cloned, the door depends on the network and counting fails with people side by side. As future work we plan to (i)~run the performance tests of Table~\ref{tab:desempenho} with real people and several doors; (ii)~add a second authentication factor; (iii)~adopt cards with cryptographic authentication or the phone's NFC; (iv)~re-enable a limited offline mode; (v)~install an electromagnetic lock with its own power supply; and (vi)~deliver alerts as push notifications.
 
-\section*{Agradecimentos}
+\section*{Acknowledgment}
 
-Agradecemos ao docente da unidade curricular de Tecnologias e Aplicações Móveis pelo acompanhamento do projeto. O código-fonte, a coleção de testes e os ficheiros Mermaid de todas as figuras estão no repositório do projeto.
+We thank the lecturer of the Mobile Technologies and Applications course for supervising this project.
 
 \bibliographystyle{IEEEtran}
 \bibliography{referencias}
