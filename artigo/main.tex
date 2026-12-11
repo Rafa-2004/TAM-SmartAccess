@@ -31,17 +31,17 @@
 
 \author{
 \IEEEauthorblockN{David Nascimento Mendes}
-\IEEEauthorblockA{ESTGOH, Polytechnic University of Coimbra\\
+\IEEEauthorblockA{ESTGOH\\ Polytechnic University of Coimbra\\
 Oliveira do Hospital, Portugal\\
 a2023134616@alunos.estgoh.ipc.pt}
 \and
 \IEEEauthorblockN{Dinis Ramalheira de Jesus}
-\IEEEauthorblockA{ESTGOH, Polytechnic University of Coimbra\\
+\IEEEauthorblockA{ESTGOH\\ Polytechnic University of Coimbra\\
 Oliveira do Hospital, Portugal\\
 a2023153073@alunos.estgoh.ipc.pt}
 \and
 \IEEEauthorblockN{Rafael Oliveira Borges Ferreira}
-\IEEEauthorblockA{ESTGOH, Polytechnic University of Coimbra\\
+\IEEEauthorblockA{ESTGOH\\ Polytechnic University of Coimbra\\
 Oliveira do Hospital, Portugal\\
 a2022158179@alunos.estgoh.ipc.pt}
 }
@@ -198,7 +198,7 @@ The door knows nothing about rules. The Arduino reads the card UID, sends it to 
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=0.66\textwidth]{en/01-architecture.pdf}
+\includegraphics[width=0.60\textwidth]{en/01-architecture.pdf}
 \caption{SmartAccess architecture: the door (Arduino) and the Android app only talk to the REST API, the sole tier with database access.}
 \label{fig:arquitetura}
 \end{figure*}
@@ -220,7 +220,7 @@ The database has 11 tables (Fig.~\ref{fig:dados}). Critical rules are enforced b
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=0.56\textwidth]{en/08-data-model.pdf}
+\includegraphics[width=0.50\textwidth]{en/08-data-model.pdf}
 \caption{Entity-relationship model of the database (11 tables; identifiers translated from the Portuguese schema).}
 \label{fig:dados}
 \end{figure*}
@@ -242,7 +242,7 @@ The \code{POST /api/access} endpoint applies the checks of Fig.~\ref{fig:regra} 
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=0.62\textwidth]{en/02-decision-rule.pdf}
+\includegraphics[width=0.46\textwidth]{en/02-decision-rule.pdf}
 \caption{Decision rule applied to every card read.}
 \label{fig:regra}
 \end{figure*}
@@ -251,7 +251,7 @@ Fig.~\ref{fig:aula} shows a full session: opening with a card, counting passages
 
 \begin{figure}[!t]
 \centering
-\includegraphics[width=\columnwidth]{en/03-session-sequence.pdf}
+\includegraphics[width=0.92\columnwidth]{en/03-session-sequence.pdf}
 \caption{Sequence of a session opened and closed with a card.}
 \label{fig:aula}
 \end{figure}
@@ -308,7 +308,14 @@ Secrets kept out of Git (\code{.env}) & Credential leaks through the code \\
 
 \subsection{Android application}
 
-The app is the only management interface and is meant for the administrator. Each Jetpack Compose screen has a \emph{ViewModel} that calls the API through Retrofit; the JWT is kept in DataStore and sent in the \code{Authorization} header, and a 401 response ends the session. Five tabs are available: \emph{Dashboard} (state of each door, people inside and a remote-open button), \emph{Sessions} (owner, duration, entries and exits), \emph{Logs} (every attempt, filterable by date, person and outcome), \emph{Management} (people, cards, role timetables and doors, where pending cards are assigned and new doors approved) and \emph{Alerts}. Staff and lecturers have no account: they are just names linked to cards, which shrinks the attack surface and avoids managing dozens of passwords.
+The app is the only management interface and is meant for the administrator. Fig.~\ref{fig:app} shows its main screens. Each Jetpack Compose screen has a \emph{ViewModel} that calls the API through Retrofit; the JWT is kept in DataStore and sent in the \code{Authorization} header, and a 401 response ends the session. Five tabs are available: \emph{Dashboard} (state of each door, people inside and a remote-open button), \emph{Sessions} (owner, duration, entries and exits), \emph{Logs} (every attempt, filterable by date, person and outcome), \emph{Management} (people, cards, role timetables and doors, where pending cards are assigned and new doors approved) and \emph{Alerts}. Staff and lecturers have no account: they are just names linked to cards, which shrinks the attack surface and avoids managing dozens of passwords.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.86\textwidth]{app-screens.png}
+\caption{Android app (English version) connected to the deployed API: (a)~Dashboard with the state of each door; (b)~Sessions with owner, entries, exits and a missed-entry warning; (c)~Logs of granted and denied attempts; (d)~Management of cards, including a pending card read at a door. Person names are real test data.}
+\label{fig:app}
+\end{figure*}
 
 \subsection{Evaluation method}
 
