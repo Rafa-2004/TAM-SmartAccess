@@ -1,0 +1,32 @@
+%% Figure 6 - Life cycle of a session opened and closed with a card
+sequenceDiagram
+    autonumber
+    actor L as Lecturer
+    participant D as Door (Arduino)
+    participant A as API (Flask)
+    participant B as PostgreSQL
+
+    L->>D: Taps the card
+    D->>A: POST /api/access (uid)
+    A->>B: look up card, open session and timetable
+    B-->>A: card active, no session, within timetable
+    A->>B: access log + insert session
+    A-->>D: 200 action = open (name, role)
+    D->>D: Green LED, beep, LCD "Session started"
+
+    loop During the session
+        D->>D: Sensors A to B = entry, B to A = exit
+        Note over D: Passages are queued until the doorway has been clear for 700 ms
+        D->>A: POST /api/device/events (passage, direction)
+        A->>B: insert passage + update session count
+        A-->>D: people_inside, entries, exits
+    end
+
+    L->>D: Taps the card again (last to leave)
+    D->>A: POST /api/access (uid)
+    A->>B: is the session owner, close session
+    opt People still counted inside
+        A->>B: reset count to 0 + exit_not_detected alert
+    end
+    A-->>D: 200 action = close (duration, entries, exits)
+    D->>D: Red LED, LCD "Room closed"

@@ -1,0 +1,30 @@
+%% Figure 8 - Remote opening from the app (command queue)
+sequenceDiagram
+    autonumber
+    actor Ad as Administrator
+    participant App as Android app
+    participant A as API
+    participant B as PostgreSQL
+    participant D as Door (Arduino)
+
+    Ad->>App: Taps "Open door"
+    App->>A: POST /api/door/unlock (Bearer JWT)
+    A->>B: insert command (state = pending)
+    A-->>App: 202 command_id
+
+    loop Every 2 s (also acts as heartbeat)
+        D->>A: GET /api/device/commands (x-api-key)
+        A->>B: expire commands older than 1 min
+        A-->>D: commands = [open]
+    end
+
+    D->>A: POST /api/device/events (command_executed)
+    A->>B: command executed + remote log + card-less session
+    A-->>D: session
+    D->>D: Green LED, session started
+
+    loop Until confirmed
+        App->>A: GET /api/door/commands/id
+        A-->>App: state = executed
+    end
+    App-->>Ad: "Door open"

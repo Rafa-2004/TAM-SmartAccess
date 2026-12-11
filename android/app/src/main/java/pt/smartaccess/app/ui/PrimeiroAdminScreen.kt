@@ -71,11 +71,11 @@ fun PrimeiroAdminScreen(viewModel: SessaoViewModel) {
                 )
             }
             Spacer(Modifier.height(16.dp))
-            Text("Bem-vindo ao SmartAccess", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Text("Welcome to SmartAccess", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))
             Text(
-                "Primeiro arranque: crie a conta do administrador. So existe um administrador, " +
-                    "e e com esta conta que se entra na app.",
+                "First launch: create the administrator account. There is only one administrator, " +
+                    "and this is the account used to log in to the app.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -85,7 +85,7 @@ fun PrimeiroAdminScreen(viewModel: SessaoViewModel) {
             OutlinedTextField(
                 value = nome,
                 onValueChange = { nome = it },
-                label = { Text("Nome") },
+                label = { Text("Name") },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                 modifier = Modifier.fillMaxWidth(),
@@ -103,8 +103,8 @@ fun PrimeiroAdminScreen(viewModel: SessaoViewModel) {
             OutlinedTextField(
                 value = password,
                 onValueChange = { password = it },
-                label = { Text("Palavra-passe") },
-                supportingText = { Text("Pelo menos 6 caracteres") },
+                label = { Text("Password") },
+                supportingText = { Text("At least 6 characters") },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Next),
@@ -114,7 +114,7 @@ fun PrimeiroAdminScreen(viewModel: SessaoViewModel) {
             OutlinedTextField(
                 value = confirmacao,
                 onValueChange = { confirmacao = it },
-                label = { Text("Repetir palavra-passe") },
+                label = { Text("Repeat password") },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
@@ -135,7 +135,7 @@ fun PrimeiroAdminScreen(viewModel: SessaoViewModel) {
                 if (aCriar) {
                     CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
                 } else {
-                    Text("Criar administrador e entrar")
+                    Text("Create administrator and log in")
                 }
             }
         }

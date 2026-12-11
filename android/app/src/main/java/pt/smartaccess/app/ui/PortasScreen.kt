@@ -68,8 +68,8 @@ fun PortasScreen(snackbar: SnackbarHostState, viewModel: PortasViewModel) {
     ConteudoCarregado(estado, viewModel::recarregar) { portas ->
         if (portas.isEmpty()) {
             EstadoVazio(
-                Icons.Default.Home, "Ainda nao ha portas",
-                "Ligue um Arduino: ele regista-se sozinho e aparece aqui para aprovar.",
+                Icons.Default.Home, "No doors yet",
+                "Connect an Arduino: it registers itself and shows up here for approval.",
             )
         } else {
             // Lista com scroll: so desenha os elementos visiveis no ecra (rapido mesmo com listas grandes)
@@ -100,10 +100,10 @@ fun PortasScreen(snackbar: SnackbarHostState, viewModel: PortasViewModel) {
     // Dialogo: so e desenhado se a variavel tiver valor (?.let = 'se nao for null, faz isto com o valor')
     aAprovar?.let { porta ->
         DialogoNome(
-            titulo = "Aprovar porta",
-            texto = "O Arduino ${porta.mac ?: ""} passa a funcionar. De-lhe o nome da sala (aparece no LCD).",
+            titulo = "Approve door",
+            texto = "Arduino ${porta.mac ?: ""} will start working. Give it the room name (shown on the LCD).",
             inicial = porta.nome,
-            confirmar = "Aprovar",
+            confirmar = "Approve",
             // Callback: carregar neste botao so guarda o item na variavel -> aparece o dialogo de confirmacao
             aoFechar = { aAprovar = null },
             aoConfirmar = {
@@ -118,10 +118,10 @@ fun PortasScreen(snackbar: SnackbarHostState, viewModel: PortasViewModel) {
     // Dialogo: so e desenhado se a variavel tiver valor (?.let = 'se nao for null, faz isto com o valor')
     aRenomear?.let { porta ->
         DialogoNome(
-            titulo = "Mudar nome",
-            texto = "O novo nome aparece no LCD da porta no proximo contacto com a API.",
+            titulo = "Rename",
+            texto = "The new name appears on the door LCD at its next contact with the API.",
             inicial = porta.nome,
-            confirmar = "Guardar",
+            confirmar = "Save",
             // Callback: carregar neste botao so guarda o item na variavel -> aparece o dialogo de confirmacao
             aoFechar = { aRenomear = null },
             aoConfirmar = {
@@ -138,11 +138,11 @@ fun PortasScreen(snackbar: SnackbarHostState, viewModel: PortasViewModel) {
         AlertDialog(
             // Tocar fora do dialogo ou no botao 'voltar' do telemovel
             onDismissRequest = { aRevogar = null },
-            title = { Text("Revogar ${porta.nome}?") },
+            title = { Text("Revoke ${porta.nome}?") },
             text = {
                 Text(
-                    "A chave deste Arduino deixa de funcionar: a porta deixa de validar cartoes ate ser reativada. " +
-                        "Use isto se o Arduino for roubado ou substituido."
+                    "This Arduino's key stops working: the door no longer validates cards until it is reactivated. " +
+                        "Use this if the Arduino is stolen or replaced."
                 )
             },
             // Botao de confirmar: e aqui que a acao e feita (chama o ViewModel) e o dialogo fecha
@@ -152,10 +152,10 @@ fun PortasScreen(snackbar: SnackbarHostState, viewModel: PortasViewModel) {
                     viewModel.revogar(porta)
                     // Fecha o dialogo
                     aRevogar = null
-                }) { Text("Revogar") }
+                }) { Text("Revoke") }
             },
             // Botao Cancelar: so fecha o dialogo
-            dismissButton = { TextButton(onClick = { aRevogar = null }) { Text("Cancelar") } },
+            dismissButton = { TextButton(onClick = { aRevogar = null }) { Text("Cancel") } },
         )
     }
 
@@ -164,12 +164,12 @@ fun PortasScreen(snackbar: SnackbarHostState, viewModel: PortasViewModel) {
         AlertDialog(
             // Tocar fora do dialogo ou no botao 'voltar' do telemovel
             onDismissRequest = { aApagar = null },
-            title = { Text("Apagar ${porta.nome}?") },
+            title = { Text("Delete ${porta.nome}?") },
             text = {
                 Text(
-                    "A porta e TODO o historico dela (registos de acesso, aulas, passagens e alertas) sao apagados " +
-                        "e nao ha volta atras. Se o Arduino continuar ligado, regista-se de novo e aparece como " +
-                        "\"Por aprovar\". Para so impedir a porta de funcionar, use \"Revogar\"."
+                    "The door and ALL its history (access logs, sessions, passages and alerts) will be deleted " +
+                        "and this cannot be undone. If the Arduino stays connected, it registers again and shows up as " +
+                        "\"Pending\". To just stop the door from working, use \"Revoke\"."
                 )
             },
             // Botao de confirmar: e aqui que a acao e feita (chama o ViewModel) e o dialogo fecha
@@ -179,10 +179,10 @@ fun PortasScreen(snackbar: SnackbarHostState, viewModel: PortasViewModel) {
                     viewModel.apagar(porta)
                     // Fecha o dialogo
                     aApagar = null
-                }) { Text("Apagar", color = MaterialTheme.colorScheme.error) }
+                }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
             },
             // Botao Cancelar: so fecha o dialogo
-            dismissButton = { TextButton(onClick = { aApagar = null }) { Text("Cancelar") } },
+            dismissButton = { TextButton(onClick = { aApagar = null }) { Text("Cancel") } },
         )
     }
 }
@@ -210,25 +210,25 @@ private fun CartaoPorta(
                 }
             }
             when (porta.estado) {
-                "pendente" -> Etiqueta("Por aprovar", c.tertiaryContainer, c.onTertiaryContainer)
-                "revogado" -> Etiqueta("Revogada", c.errorContainer, c.onErrorContainer)
+                "pendente" -> Etiqueta("Pending", c.tertiaryContainer, c.onTertiaryContainer)
+                "revogado" -> Etiqueta("Revoked", c.errorContainer, c.onErrorContainer)
                 else -> Indicador(if (porta.online) "Online" else "Offline", if (porta.online) Verde else c.error)
             }
         }
         Spacer(Modifier.height(8.dp))
         Text(
-            porta.ultimoContacto?.let { "Ultimo contacto: ${formatarData(it)}" } ?: "Ainda sem contacto",
+            porta.ultimoContacto?.let { "Last contact: ${formatarData(it)}" } ?: "No contact yet",
             style = MaterialTheme.typography.bodySmall,
             color = c.onSurfaceVariant,
         )
         when (porta.estado) {
             "ativo" -> Text(
-                "${if (porta.portaAberta) "Aula a decorrer" else "Trancada"} - ${porta.pessoasDentro} pessoa(s) dentro",
+                "${if (porta.portaAberta) "Session in progress" else "Locked"} - ${porta.pessoasDentro} person(s) inside",
                 style = MaterialTheme.typography.bodySmall,
                 color = c.onSurfaceVariant,
             )
             "pendente" -> Text(
-                "Arduino novo. Aprove-o e de-lhe o nome da sala para comecar a funcionar.",
+                "New Arduino. Approve it and give it the room name to start using it.",
                 style = MaterialTheme.typography.bodySmall,
             )
         }
@@ -237,14 +237,14 @@ private fun CartaoPorta(
         // FlowRow: como Row, mas passa os botoes para a linha seguinte quando nao cabem
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             when (porta.estado) {
-                "pendente" -> Button(onClick = aoAprovar) { Text("Aprovar porta") }
+                "pendente" -> Button(onClick = aoAprovar) { Text("Approve door") }
                 "ativo" -> {
-                    OutlinedButton(onClick = aoRenomear) { Text("Mudar nome") }
-                    TextButton(onClick = aoRevogar) { Text("Revogar") }
+                    OutlinedButton(onClick = aoRenomear) { Text("Rename") }
+                    TextButton(onClick = aoRevogar) { Text("Revoke") }
                 }
-                "revogado" -> OutlinedButton(onClick = aoReativar) { Text("Reativar") }
+                "revogado" -> OutlinedButton(onClick = aoReativar) { Text("Reactivate") }
             }
-            TextButton(onClick = aoApagar) { Text("Apagar", color = c.error) }
+            TextButton(onClick = aoApagar) { Text("Delete", color = c.error) }
         }
     }
 }
@@ -271,7 +271,7 @@ private fun DialogoNome(
                 OutlinedTextField(
                     value = nome,
                     onValueChange = { if (it.length <= MAX_NOME) nome = it },
-                    label = { Text("Nome (ex.: Sala 1.04)") },
+                    label = { Text("Name (e.g. Room 1.04)") },
                     supportingText = { Text("${nome.length}/$MAX_NOME") },
                     singleLine = true,
                 )
@@ -282,6 +282,6 @@ private fun DialogoNome(
             TextButton(onClick = { aoConfirmar(nome.trim()) }, enabled = nome.isNotBlank()) { Text(confirmar) }
         },
         // Botao Cancelar: so fecha o dialogo
-        dismissButton = { TextButton(onClick = aoFechar) { Text("Cancelar") } },
+        dismissButton = { TextButton(onClick = aoFechar) { Text("Cancel") } },
     )
 }

@@ -19,10 +19,10 @@ falta. Quem pegar no artigo (pessoa ou IA) só precisa de ler este ficheiro para
 |---|---|
 | Ficheiro principal | `artigo/main.tex` (LaTeX, classe IEEEtran, conferência, 2 colunas, A4) |
 | Referências | `artigo/referencias.bib` (BibTeX, estilo IEEE): **6 referências** — `marques2016indoor` (professor), `kassim2023rfid`, `mansur2017nfc`, `ng2023hotel`, `zhao2022classroom`, `gabl2019sensor` |
-| Figuras | `artigo/figuras/*.png`, 8 diagramas exportados dos ficheiros Mermaid de `docs/diagramas/*.mmd` |
+| Figuras | `artigo/figuras/en/*.pdf`: 8 diagramas em inglês, em **PDF vetorial** (nítidos em qualquer zoom), exportados de `docs/diagramas/en/*.mmd`. Os PNG em português em `artigo/figuras/` já não são usados |
 | PDF compilado | `artigo/main.pdf`, **7 páginas** (referências incluídas) |
 | Pacote para o Overleaf | `artigo/SmartAccess_Overleaf.zip` (main.tex + referencias.bib + figuras) |
-| Língua | **Inglês** (pacote `babel` com `english`). Nota: o texto dentro das figuras Mermaid continua em português |
+| Língua | **Inglês** (pacote `babel` com `english`), incluindo as figuras |
 | Falta | Criar a conta no Overleaf e carregar o zip; revisão final pela equipa; identificar o artigo do ResearchGate (ver secção 8) |
 
 ---
@@ -146,6 +146,7 @@ Ficheiro `artigo/referencias.bib`, organizado por temas. As chaves (`want2006rfi
 | 2026-12-03 | Reescrita do rascunho em LaTeX, com mais ênfase no **porquê dos cartões** (Tabela I, alternativas PIN/QR/biometria) e nas **falhas** (Tabela IX). Ajuste até ficar com exatamente 10 páginas (figuras largas para o modelo de dados e a sequência da aula). |
 | 2026-12-03 | Pacote `SmartAccess_Overleaf.zip` e este documento. |
 | 2026-12-03 | Análise dos 3 artigos do Unlucky; +5 referências (32 no total); todas as referências confirmadas no Crossref. Continua com 10 páginas. |
+| 2026-12-11 | Diagramas traduzidos para inglês (`docs/diagramas/en/`), exportados em PDF vetorial e PNG 3×; o artigo passou a usá-los. Identificadores no texto alinhados com as figuras (`exit_not_detected`, ...). Continua com 7 páginas. |
 | 2026-12-10 | Tradução para inglês (reescrita, não palavra a palavra), redução para 7 páginas e para 6 referências; tabelas encurtadas, figuras ligeiramente mais pequenas e menos espaço à volta das figuras. |
 
 Próximas etapas (plano da equipa): Entrega 2 proposta científica, 3 investigação e metodologia, 4 artigo,

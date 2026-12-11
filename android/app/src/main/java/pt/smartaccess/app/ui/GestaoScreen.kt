@@ -18,7 +18,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import pt.smartaccess.app.data.Utilizador
 
 // Titulos dos sub-separadores (a ordem corresponde ao when mais abaixo)
-private val SEPARADORES_GESTAO = listOf("Portas", "Cartoes", "Pessoas", "Horarios")
+private val SEPARADORES_GESTAO = listOf("Doors", "Cards", "People", "Timetables")
 
 // So para administradores: portas (Arduinos), cartoes, utilizadores e horarios por perfil
 @Composable

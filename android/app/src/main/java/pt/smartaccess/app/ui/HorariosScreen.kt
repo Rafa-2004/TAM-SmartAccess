@@ -48,9 +48,9 @@ fun HorariosScreen(snackbar: SnackbarHostState, viewModel: HorariosViewModel) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                "Horario usado pelos cartoes que nao tem horario proprio. " +
-                    "O docente administrador entra a qualquer hora. " +
-                    "O dono de uma aula pode sempre fecha-la, mesmo fora do horario.",
+                "Timetable used by cards that have no timetable of their own. " +
+                    "The administrator can enter at any time. " +
+                    "A session owner can always close it, even outside the timetable.",
                 style = MaterialTheme.typography.bodySmall,
             )
             CartaoHorario("docente", horarios.docente) { aEditar = "docente" to horarios.docente }
@@ -61,9 +61,9 @@ fun HorariosScreen(snackbar: SnackbarHostState, viewModel: HorariosViewModel) {
     // Dialogo: so e desenhado se a variavel tiver valor (?.let = 'se nao for null, faz isto com o valor')
     aEditar?.let { (perfil, horario) ->
         DialogoHorarios(
-            titulo = "Horario: ${textoPerfil(perfil)}",
+            titulo = "Timetable: ${textoPerfil(perfil)}",
             permissoes = horario,
-            aviso = if (perfil == "funcionario") "Normalmente mais alargado do que o do docente." else null,
+            aviso = if (perfil == "funcionario") "Usually wider than the lecturer timetable." else null,
             // Callback: carregar neste botao so guarda o item na variavel -> aparece o dialogo de confirmacao
             aoFechar = { aEditar = null },
             aoGuardar = {
@@ -85,14 +85,14 @@ private fun CartaoHorario(perfil: String, horario: List<Permissao>, aoEditar: ()
             Text(descricaoPerfil(perfil), style = MaterialTheme.typography.bodySmall)
             Spacer(Modifier.height(8.dp))
             if (horario.isEmpty()) {
-                Text("Sem horario: estes cartoes nunca abrem a sala", color = MaterialTheme.colorScheme.error)
+                Text("No timetable: these cards never open the room", color = MaterialTheme.colorScheme.error)
             } else {
                 horario.sortedBy { it.diaSemana }.forEach {
                     Text("${DIAS_SEMANA[it.diaSemana - 1]}  ${it.horaInicio} - ${it.horaFim}")
                 }
             }
             Spacer(Modifier.height(12.dp))
-            OutlinedButton(onClick = aoEditar) { Text("Editar") }
+            OutlinedButton(onClick = aoEditar) { Text("Edit") }
         }
     }
 }

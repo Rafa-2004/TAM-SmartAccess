@@ -78,10 +78,10 @@ class SessaoViewModel(aplicacao: Application) : AndroidViewModel(aplicacao) {
     fun criarAdministrador(nome: String, email: String, password: String, confirmacao: String) {
         // Valida os campos: a primeira regra que falhar da a mensagem de erro (null = tudo certo)
         _erroLogin.value = when {
-            nome.isBlank() -> "Preencha o nome"
-            "@" !in email -> "Email invalido"
-            password.length < 6 -> "A palavra-passe tem de ter pelo menos 6 caracteres"
-            password != confirmacao -> "As palavras-passe nao coincidem"
+            nome.isBlank() -> "Enter the name"
+            "@" !in email -> "Invalid email"
+            password.length < 6 -> "The password must have at least 6 characters"
+            password != confirmacao -> "The passwords do not match"
             else -> null
         }
         // Havia erro: nao faz o pedido
@@ -141,7 +141,7 @@ class SessaoViewModel(aplicacao: Application) : AndroidViewModel(aplicacao) {
     fun entrar(email: String, password: String) {
         // Validacao local, antes de ir a API
         if (email.isBlank() || password.isEmpty()) {
-            _erroLogin.value = "Preencha o email e a palavra-passe"
+            _erroLogin.value = "Enter the email and password"
             return
         }
         // Coroutine: corre em segundo plano sem congelar o ecra; e cancelada se o ViewModel for destruido

@@ -46,10 +46,10 @@ import pt.smartaccess.app.data.Cartao
 
 // Filtros da lista (estado = null mostra todos)
 private enum class FiltroCartoes(val titulo: String, val estado: String?) {
-    TODOS("Todos", null),
-    PENDENTES("Por aprovar", "pendente"),
-    ATIVOS("Ativos", "ativo"),
-    REVOGADOS("Revogados", "revogado"),
+    TODOS("All", null),
+    PENDENTES("Pending", "pendente"),
+    ATIVOS("Active", "ativo"),
+    REVOGADOS("Revoked", "revogado"),
 }
 
 // Cartao a associar: um pendente (UID conhecido) ou um novo escrito a mao
@@ -93,7 +93,7 @@ fun CartoesScreen(snackbar: SnackbarHostState, viewModel: CartoesViewModel) {
             }
             Column(Modifier.fillMaxSize()) {
                 CampoPesquisa(
-                    pesquisa, { pesquisa = it }, "Pesquisar por UID ou nome",
+                    pesquisa, { pesquisa = it }, "Search by UID or name",
                     Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp),
                 )
                 Row(
@@ -112,10 +112,10 @@ fun CartoesScreen(snackbar: SnackbarHostState, viewModel: CartoesViewModel) {
                 }
                 when {
                     cartoes.isEmpty() -> EstadoVazio(
-                        Icons.Default.Lock, "Ainda nao ha cartoes",
-                        "Adicione um pelo UID, ou passe um cartao novo numa porta para ele aparecer aqui.",
+                        Icons.Default.Lock, "No cards yet",
+                        "Add one by its UID, or tap a new card on a door and it will show up here.",
                     )
-                    visiveis.isEmpty() -> EstadoVazio(Icons.Default.Lock, "Nenhum cartao encontrado")
+                    visiveis.isEmpty() -> EstadoVazio(Icons.Default.Lock, "No cards found")
                     else -> LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(start = 16.dp, top = 4.dp, end = 16.dp, bottom = 96.dp),
@@ -143,7 +143,7 @@ fun CartoesScreen(snackbar: SnackbarHostState, viewModel: CartoesViewModel) {
         ExtendedFloatingActionButton(
             onClick = { aAssociar = AAssociar(null) },
             icon = { Icon(Icons.Default.Add, contentDescription = null) },
-            text = { Text("Adicionar cartao") },
+            text = { Text("Add card") },
             modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
         )
     }
@@ -151,7 +151,7 @@ fun CartoesScreen(snackbar: SnackbarHostState, viewModel: CartoesViewModel) {
     // Dialogo: so e desenhado se a variavel tiver valor (?.let = 'se nao for null, faz isto com o valor')
     aAssociar?.let { pedido ->
         DialogoAssociarCartao(
-            titulo = if (pedido.pendente != null) "Aprovar cartao" else "Adicionar cartao",
+            titulo = if (pedido.pendente != null) "Approve card" else "Add card",
             uidFixo = pedido.pendente?.uid,
             pessoas = utilizadores,
             pessoaInicial = null,
@@ -171,8 +171,8 @@ fun CartoesScreen(snackbar: SnackbarHostState, viewModel: CartoesViewModel) {
         AlertDialog(
             // Tocar fora do dialogo ou no botao 'voltar' do telemovel
             onDismissRequest = { aRevogar = null },
-            title = { Text("Revogar cartao?") },
-            text = { Text("O cartao ${cartao.uid} (${cartao.utilizador}) deixa de abrir as portas imediatamente.") },
+            title = { Text("Revoke card?") },
+            text = { Text("Card ${cartao.uid} (${cartao.utilizador}) will stop opening doors immediately.") },
             // Botao de confirmar: e aqui que a acao e feita (chama o ViewModel) e o dialogo fecha
             confirmButton = {
                 TextButton(onClick = {
@@ -180,10 +180,10 @@ fun CartoesScreen(snackbar: SnackbarHostState, viewModel: CartoesViewModel) {
                     viewModel.revogar(cartao)
                     // Fecha o dialogo
                     aRevogar = null
-                }) { Text("Revogar") }
+                }) { Text("Revoke") }
             },
             // Botao Cancelar: so fecha o dialogo
-            dismissButton = { TextButton(onClick = { aRevogar = null }) { Text("Cancelar") } },
+            dismissButton = { TextButton(onClick = { aRevogar = null }) { Text("Cancel") } },
         )
     }
 
@@ -192,11 +192,11 @@ fun CartoesScreen(snackbar: SnackbarHostState, viewModel: CartoesViewModel) {
         AlertDialog(
             // Tocar fora do dialogo ou no botao 'voltar' do telemovel
             onDismissRequest = { aApagar = null },
-            title = { Text("Apagar cartao?") },
+            title = { Text("Delete card?") },
             text = {
                 Text(
-                    "O cartao ${cartao.uid}${cartao.utilizador?.let { " ($it)" } ?: ""} e o seu horario sao apagados. " +
-                        "O historico de acessos mantem-se. Se o cartao voltar a ser passado numa porta, aparece de novo como \"Por aprovar\"."
+                    "Card ${cartao.uid}${cartao.utilizador?.let { " ($it)" } ?: ""} and its timetable will be deleted. " +
+                        "The access history is kept. If the card is tapped on a door again, it shows up as \"Pending\" once more."
                 )
             },
             // Botao de confirmar: e aqui que a acao e feita (chama o ViewModel) e o dialogo fecha
@@ -206,18 +206,18 @@ fun CartoesScreen(snackbar: SnackbarHostState, viewModel: CartoesViewModel) {
                     viewModel.apagar(cartao)
                     // Fecha o dialogo
                     aApagar = null
-                }) { Text("Apagar", color = MaterialTheme.colorScheme.error) }
+                }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
             },
             // Botao Cancelar: so fecha o dialogo
-            dismissButton = { TextButton(onClick = { aApagar = null }) { Text("Cancelar") } },
+            dismissButton = { TextButton(onClick = { aApagar = null }) { Text("Cancel") } },
         )
     }
 
     horarios?.let { cartao ->
         DialogoHorarios(
-            titulo = "Horario de ${cartao.uid}",
+            titulo = "Timetable of ${cartao.uid}",
             permissoes = cartao.permissoes,
-            aviso = "Horario proprio deste cartao. Sem nenhum dia marcado, o cartao usa o horario do perfil do dono.",
+            aviso = "Own timetable for this card. With no day selected, the card uses its owner's role timetable.",
             aoFechar = { horarios = null },
             aoGuardar = {
                 // Chama a acao no ViewModel (que faz o pedido a API)
@@ -234,9 +234,9 @@ fun EtiquetaEstadoCartao(estado: String) {
     // Atalho para as cores do tema (c.primary, c.error...)
     val c = MaterialTheme.colorScheme
     when (estado) {
-        "ativo" -> Etiqueta("Ativo", c.secondaryContainer, c.onSecondaryContainer)
-        "revogado" -> Etiqueta("Revogado", c.errorContainer, c.onErrorContainer)
-        else -> Etiqueta("Por aprovar", c.tertiaryContainer, c.onTertiaryContainer)
+        "ativo" -> Etiqueta("Active", c.secondaryContainer, c.onSecondaryContainer)
+        "revogado" -> Etiqueta("Revoked", c.errorContainer, c.onErrorContainer)
+        else -> Etiqueta("Pending", c.tertiaryContainer, c.onTertiaryContainer)
     }
 }
 
@@ -261,7 +261,7 @@ private fun CartaoItem(
                 Text(cartao.uid, style = MaterialTheme.typography.titleMedium, fontFamily = FontFamily.Monospace)
                 Text(
                     when {
-                        cartao.utilizador == null -> "Sem pessoa associada"
+                        cartao.utilizador == null -> "No person assigned"
                         donoPerfil == null -> cartao.utilizador
                         else -> "${cartao.utilizador} - ${if (donoPerfil == "admin") "Admin" else textoPerfil(donoPerfil)}"
                     },
@@ -275,11 +275,11 @@ private fun CartaoItem(
         Spacer(Modifier.height(8.dp))
         Text(
             when {
-                cartao.estado == "pendente" -> "Lido numa porta em ${formatarData(cartao.criadoEm)}"
-                donoPerfil == "admin" -> "Administrador: entra a qualquer hora"
-                cartao.permissoes.isNotEmpty() -> "Horario proprio: ${textoHorario(cartao.permissoes)}"
-                donoPerfil == null -> "Horario do perfil"
-                else -> "Horario do perfil (${textoPerfil(donoPerfil).lowercase()})"
+                cartao.estado == "pendente" -> "Read at a door on ${formatarData(cartao.criadoEm)}"
+                donoPerfil == "admin" -> "Administrator: can enter at any time"
+                cartao.permissoes.isNotEmpty() -> "Own timetable: ${textoHorario(cartao.permissoes)}"
+                donoPerfil == null -> "Role timetable"
+                else -> "Role timetable (${textoPerfil(donoPerfil).lowercase()})"
             },
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -289,15 +289,15 @@ private fun CartaoItem(
         // FlowRow: como Row, mas passa os botoes para a linha seguinte quando nao cabem
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             when (cartao.estado) {
-                "pendente" -> Button(onClick = aoAprovar) { Text("Associar a alguem") }
+                "pendente" -> Button(onClick = aoAprovar) { Text("Assign to someone") }
                 "ativo" -> {
                     // O administrador entra sempre: um horario nao teria efeito
-                    if (donoPerfil != "admin") OutlinedButton(onClick = aoEditarHorarios) { Text("Horario") }
-                    OutlinedButton(onClick = aoRevogar) { Text("Revogar") }
+                    if (donoPerfil != "admin") OutlinedButton(onClick = aoEditarHorarios) { Text("Timetable") }
+                    OutlinedButton(onClick = aoRevogar) { Text("Revoke") }
                 }
-                "revogado" -> OutlinedButton(onClick = aoReativar) { Text("Reativar") }
+                "revogado" -> OutlinedButton(onClick = aoReativar) { Text("Reactivate") }
             }
-            TextButton(onClick = aoApagar) { Text("Apagar", color = MaterialTheme.colorScheme.error) }
+            TextButton(onClick = aoApagar) { Text("Delete", color = MaterialTheme.colorScheme.error) }
         }
     }
 }

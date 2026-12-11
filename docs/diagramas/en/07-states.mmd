@@ -1,0 +1,31 @@
+%% Figure 2 - States of a card, a door and a session
+stateDiagram-v2
+    state "Card" as Card {
+        c_pending: pending
+        c_active: active
+        c_revoked: revoked
+        [*] --> c_pending: first read
+        c_pending --> c_active: admin assigns to a person and approves
+        c_pending --> c_revoked: admin revokes
+        c_active --> c_revoked: admin revokes or person removed
+        c_revoked --> c_active: admin reactivates
+    }
+
+    state "Door (device)" as Door {
+        d_pending: pending
+        d_active: active
+        d_revoked: revoked
+        [*] --> d_pending: registers by MAC
+        d_pending --> d_active: admin approves
+        d_pending --> d_revoked: admin revokes
+        d_active --> d_revoked: admin revokes (closes open session)
+        d_revoked --> d_active: admin reactivates
+    }
+
+    state "Session" as Session {
+        s_open: open
+        s_closed: closed
+        [*] --> s_open: valid card or remote command
+        s_open --> s_closed: owner, admin, staff, lecturer (if remote) or system
+        s_closed --> [*]
+    }

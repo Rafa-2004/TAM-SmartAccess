@@ -67,13 +67,13 @@ fun LoginScreen(viewModel: SessaoViewModel) {
             Spacer(Modifier.height(16.dp))
             Text("SmartAccess", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             Text(
-                "Gestao de acessos as salas",
+                "Room access management",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(8.dp))
             Text(
-                "Acesso reservado a administradores",
+                "Administrators only",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary,
             )
@@ -91,7 +91,7 @@ fun LoginScreen(viewModel: SessaoViewModel) {
             OutlinedTextField(
                 value = password,
                 onValueChange = { password = it },
-                label = { Text("Palavra-passe") },
+                label = { Text("Password") },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
@@ -112,7 +112,7 @@ fun LoginScreen(viewModel: SessaoViewModel) {
                 if (aEntrar) {
                     CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
                 } else {
-                    Text("Entrar")
+                    Text("Log in")
                 }
             }
         }

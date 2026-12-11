@@ -85,15 +85,15 @@ fun DialogoHorarios(
                     !FORMATO_HORA.matches(l.inicio) || !FORMATO_HORA.matches(l.fim) || l.fim <= l.inicio
                 }
                 if (invalida != null) {
-                    erro = "${DIAS_SEMANA[invalida.index]}: use HH:MM e um fim depois do inicio"
+                    erro = "${DIAS_SEMANA[invalida.index]}: use HH:MM and an end after the start"
                 } else {
                     // Converte as linhas em Permissao (indice 0 -> dia 1 = segunda) e devolve-as
                     aoGuardar(ativas.map { (i, l) -> Permissao(i + 1, l.inicio, l.fim) })
                 }
-            }) { Text("Guardar") }
+            }) { Text("Save") }
         },
         // Botao Cancelar: so fecha o dialogo
-        dismissButton = { TextButton(onClick = aoFechar) { Text("Cancelar") } },
+        dismissButton = { TextButton(onClick = aoFechar) { Text("Cancel") } },
     )
 }
 

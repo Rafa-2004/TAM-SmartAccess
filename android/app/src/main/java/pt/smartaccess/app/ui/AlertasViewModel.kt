@@ -26,7 +26,7 @@ class AlertasViewModel(
     fun resolver(alerta: Alerta) =
         // executar (Comum.kt): corre o bloco numa coroutine; se correr bem mostra esta mensagem
         // e volta a carregar os dados, se falhar mostra o erro da API
-        executar("Alerta marcado como resolvido") {
+        executar("Alert marked as resolved") {
             api.alterarAlerta(alerta.id, AlteracaoAlerta(resolvido = true))
         }
 }

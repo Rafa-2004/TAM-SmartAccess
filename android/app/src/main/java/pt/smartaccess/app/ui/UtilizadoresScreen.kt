@@ -91,7 +91,7 @@ fun UtilizadoresScreen(eu: Utilizador, snackbar: SnackbarHostState, viewModel: U
             }
             Column(Modifier.fillMaxSize()) {
                 CampoPesquisa(
-                    pesquisa, { pesquisa = it }, "Pesquisar pelo nome",
+                    pesquisa, { pesquisa = it }, "Search by name",
                     Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp),
                 )
                 Row(
@@ -103,15 +103,15 @@ fun UtilizadoresScreen(eu: Utilizador, snackbar: SnackbarHostState, viewModel: U
                         FilterChip(
                             selected = perfilFiltro == p,
                             onClick = { perfilFiltro = p },
-                            label = { Text("${if (p == null) "Todos" else textoPerfil(p).replace("Docente administrador", "Admin")} ($total)") },
+                            label = { Text("${if (p == null) "All" else textoPerfil(p).replace("Administrator", "Admin")} ($total)") },
                         )
                     }
                 }
                 if (visiveis.isEmpty()) {
                     EstadoVazio(
                         Icons.Default.Person,
-                        if (pesquisa.isBlank()) "Ainda nao ha pessoas" else "Ninguem com o nome \"$pesquisa\"",
-                        "Use \"Nova pessoa\" para criar um docente ou funcionario.",
+                        if (pesquisa.isBlank()) "No people yet" else "Nobody named \"$pesquisa\"",
+                        "Use \"New person\" to create a lecturer or staff member.",
                     )
                 } else {
                     // Lista com scroll: so desenha os elementos visiveis no ecra (rapido mesmo com listas grandes)
@@ -141,7 +141,7 @@ fun UtilizadoresScreen(eu: Utilizador, snackbar: SnackbarHostState, viewModel: U
             // Dialogo: so e desenhado se a variavel tiver valor (?.let = 'se nao for null, faz isto com o valor')
             aAssociar?.let { pessoa ->
                 DialogoAssociarCartao(
-                    titulo = "Associar cartao",
+                    titulo = "Assign card",
                     uidFixo = null,
                     pessoas = utilizadores,
                     pessoaInicial = pessoa,
@@ -159,7 +159,7 @@ fun UtilizadoresScreen(eu: Utilizador, snackbar: SnackbarHostState, viewModel: U
         ExtendedFloatingActionButton(
             onClick = { aCriar = true },
             icon = { Icon(Icons.Default.Add, contentDescription = null) },
-            text = { Text("Nova pessoa") },
+            text = { Text("New person") },
             modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
         )
     }
@@ -182,11 +182,11 @@ fun UtilizadoresScreen(eu: Utilizador, snackbar: SnackbarHostState, viewModel: U
         AlertDialog(
             // Tocar fora do dialogo ou no botao 'voltar' do telemovel
             onDismissRequest = { aRemover = null },
-            title = { Text("Remover ${u.nome}?") },
+            title = { Text("Remove ${u.nome}?") },
             text = {
                 Text(
-                    (if (ativos > 0) "Os $ativos cartao(oes) ativo(s) desta pessoa sao revogados e deixam de abrir as portas. " else "") +
-                        "A pessoa deixa de aparecer na lista, mas o historico de acessos e aulas continua a mostrar o nome."
+                    (if (ativos > 0) "This person's $ativos active card(s) will be revoked and stop opening doors. " else "") +
+                        "The person disappears from the list, but the access and session history still shows the name."
                 )
             },
             // Botao de confirmar: e aqui que a acao e feita (chama o ViewModel) e o dialogo fecha
@@ -196,10 +196,10 @@ fun UtilizadoresScreen(eu: Utilizador, snackbar: SnackbarHostState, viewModel: U
                     viewModel.remover(u)
                     // Fecha o dialogo
                     aRemover = null
-                }) { Text("Remover", color = MaterialTheme.colorScheme.error) }
+                }) { Text("Remove", color = MaterialTheme.colorScheme.error) }
             },
             // Botao Cancelar: so fecha o dialogo
-            dismissButton = { TextButton(onClick = { aRemover = null }) { Text("Cancelar") } },
+            dismissButton = { TextButton(onClick = { aRemover = null }) { Text("Cancel") } },
         )
     }
 
@@ -235,9 +235,9 @@ private fun CartaoPessoa(
             Avatar(pessoa.nome, pessoa.perfil, tamanho = 48.dp)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(pessoa.nome + if (souEu) " (eu)" else "", style = MaterialTheme.typography.titleMedium)
+                Text(pessoa.nome + if (souEu) " (me)" else "", style = MaterialTheme.typography.titleMedium)
                 Text(
-                    pessoa.email?.let { "Conta na app: $it" } ?: "Sem conta na app",
+                    pessoa.email?.let { "App account: $it" } ?: "No app account",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -248,7 +248,7 @@ private fun CartaoPessoa(
         Spacer(Modifier.height(12.dp))
         if (cartoes.isEmpty()) {
             Text(
-                "Ainda sem cartao: nao consegue abrir as salas",
+                "No card yet: cannot open rooms",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
             )
@@ -261,7 +261,7 @@ private fun CartaoPessoa(
                         "revogado" -> MaterialTheme.colorScheme.errorContainer to MaterialTheme.colorScheme.onErrorContainer
                         else -> MaterialTheme.colorScheme.tertiaryContainer to MaterialTheme.colorScheme.onTertiaryContainer
                     }
-                    Etiqueta(c.uid + if (c.estado == "revogado") " (revogado)" else "", cor.first, cor.second)
+                    Etiqueta(c.uid + if (c.estado == "revogado") " (revoked)" else "", cor.first, cor.second)
                 }
             }
         }
@@ -272,12 +272,12 @@ private fun CartaoPessoa(
             OutlinedButton(onClick = aoAssociar) {
                 Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Associar cartao")
+                Text("Assign card")
             }
             // O administrador (so ha um) nao muda o proprio perfil nem pode ser removido
             if (!souEu && !pessoa.admin) {
-                TextButton(onClick = aoMudarPerfil) { Text("Mudar perfil") }
-                TextButton(onClick = aoRemover) { Text("Remover", color = MaterialTheme.colorScheme.error) }
+                TextButton(onClick = aoMudarPerfil) { Text("Change role") }
+                TextButton(onClick = aoRemover) { Text("Remove", color = MaterialTheme.colorScheme.error) }
             }
         }
     }
@@ -310,7 +310,7 @@ private fun EscolhaPerfil(escolhido: String, aoEscolher: (String) -> Unit) {
 @Composable
 private fun CamposConta(email: String, password: String, aoMudarEmail: (String) -> Unit, aoMudarPassword: (String) -> Unit) {
     Spacer(Modifier.height(8.dp))
-    Text("Conta na app (so administradores)", style = MaterialTheme.typography.labelLarge)
+    Text("App account (administrators only)", style = MaterialTheme.typography.labelLarge)
     OutlinedTextField(
         email, { aoMudarEmail(it.trim()) },
         label = { Text("Email") },
@@ -319,8 +319,8 @@ private fun CamposConta(email: String, password: String, aoMudarEmail: (String) 
     )
     OutlinedTextField(
         password, aoMudarPassword,
-        label = { Text("Palavra-passe") },
-        supportingText = { Text("Pelo menos 6 caracteres") },
+        label = { Text("Password") },
+        supportingText = { Text("At least 6 characters") },
         singleLine = true,
         visualTransformation = PasswordVisualTransformation(),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
@@ -343,7 +343,7 @@ private fun DialogoPerfil(utilizador: Utilizador, aoFechar: () -> Unit, aoGuarda
     AlertDialog(
         // Tocar fora do dialogo ou no botao 'voltar' do telemovel
         onDismissRequest = aoFechar,
-        title = { Text("Perfil de ${utilizador.nome}") },
+        title = { Text("Role of ${utilizador.nome}") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 EscolhaPerfil(perfil) { perfil = it }
@@ -351,7 +351,7 @@ private fun DialogoPerfil(utilizador: Utilizador, aoFechar: () -> Unit, aoGuarda
                 if (utilizador.admin && perfil != "admin") {
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        "A conta na app de ${utilizador.nome} vai ser apagada (fica so o cartao).",
+                        "${utilizador.nome}'s app account will be deleted (only the card remains).",
                         color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodySmall,
                     )
@@ -368,10 +368,10 @@ private fun DialogoPerfil(utilizador: Utilizador, aoFechar: () -> Unit, aoGuarda
                     )
                 },
                 enabled = valido,
-            ) { Text("Guardar") }
+            ) { Text("Save") }
         },
         // Botao Cancelar: so fecha o dialogo
-        dismissButton = { TextButton(onClick = aoFechar) { Text("Cancelar") } },
+        dismissButton = { TextButton(onClick = aoFechar) { Text("Cancel") } },
     )
 }
 
@@ -388,18 +388,18 @@ private fun DialogoNovoUtilizador(aoFechar: () -> Unit, aoCriar: (NovoUtilizador
     AlertDialog(
         // Tocar fora do dialogo ou no botao 'voltar' do telemovel
         onDismissRequest = aoFechar,
-        title = { Text("Nova pessoa") },
+        title = { Text("New person") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                OutlinedTextField(nome, { nome = it }, label = { Text("Nome") }, singleLine = true)
+                OutlinedTextField(nome, { nome = it }, label = { Text("Name") }, singleLine = true)
                 Spacer(Modifier.height(8.dp))
-                Text("Perfil", style = MaterialTheme.typography.labelLarge)
+                Text("Role", style = MaterialTheme.typography.labelLarge)
                 EscolhaPerfil(perfil) { perfil = it }
                 if (admin) {
                     CamposConta(email, password, { email = it }, { password = it })
                 } else {
                     Text(
-                        "Depois associe-lhe um cartao em Gestao > Cartoes.",
+                        "Then assign a card in Management > Cards.",
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
@@ -415,9 +415,9 @@ private fun DialogoNovoUtilizador(aoFechar: () -> Unit, aoCriar: (NovoUtilizador
                     )
                 },
                 enabled = valido,
-            ) { Text("Criar") }
+            ) { Text("Create") }
         },
         // Botao Cancelar: so fecha o dialogo
-        dismissButton = { TextButton(onClick = aoFechar) { Text("Cancelar") } },
+        dismissButton = { TextButton(onClick = aoFechar) { Text("Cancel") } },
     )
 }

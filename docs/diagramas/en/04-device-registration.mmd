@@ -1,0 +1,27 @@
+%% Figure 4 - Automatic registration of a new door by MAC address
+sequenceDiagram
+    autonumber
+    participant D as New Arduino
+    participant A as API
+    participant B as PostgreSQL
+    actor Ad as Administrator (app)
+
+    D->>D: Boot: no key in EEPROM
+    D->>A: POST /api/device/register (mac)
+    A->>A: key = 32 random bytes (64 hex)
+    A->>B: store SHA-256 of the key, state = pending
+    A->>B: new_device alert
+    A-->>D: 201 api_key, name, state = pending
+    D->>D: store the key in EEPROM
+
+    loop Every 10 s until approved
+        D->>A: GET /api/device/config (x-api-key)
+        A-->>D: 403 door pending
+    end
+
+    Ad->>A: PATCH /api/devices/id (state = active)
+    A->>B: state = active
+
+    D->>A: GET /api/device/config (x-api-key)
+    A-->>D: 200 name, interval, people_inside, session
+    D->>D: LCD shows the door name and "Tap your card"

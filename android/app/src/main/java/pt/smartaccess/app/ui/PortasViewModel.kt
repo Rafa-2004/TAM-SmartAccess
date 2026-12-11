@@ -26,7 +26,7 @@ class PortasViewModel(
     fun aprovar(dispositivo: DispositivoGestao, nome: String) =
         // executar (Comum.kt): corre o bloco numa coroutine; se correr bem mostra esta mensagem
         // e volta a carregar os dados, se falhar mostra o erro da API
-        executar("$nome aprovada") {
+        executar("$nome approved") {
             api.alterarDispositivo(dispositivo.id, AlteracaoDispositivo(estado = "ativo", nome = nome))
         }
 
@@ -34,7 +34,7 @@ class PortasViewModel(
     fun mudarNome(dispositivo: DispositivoGestao, nome: String) =
         // executar (Comum.kt): corre o bloco numa coroutine; se correr bem mostra esta mensagem
         // e volta a carregar os dados, se falhar mostra o erro da API
-        executar("Nome alterado para $nome") {
+        executar("Renamed to $nome") {
             api.alterarDispositivo(dispositivo.id, AlteracaoDispositivo(nome = nome))
         }
 
@@ -42,7 +42,7 @@ class PortasViewModel(
     fun revogar(dispositivo: DispositivoGestao) =
         // executar (Comum.kt): corre o bloco numa coroutine; se correr bem mostra esta mensagem
         // e volta a carregar os dados, se falhar mostra o erro da API
-        executar("${dispositivo.nome} revogada") {
+        executar("${dispositivo.nome} revoked") {
             api.alterarDispositivo(dispositivo.id, AlteracaoDispositivo(estado = "revogado"))
         }
 
@@ -50,7 +50,7 @@ class PortasViewModel(
     fun apagar(dispositivo: DispositivoGestao) =
         // executar (Comum.kt): corre o bloco numa coroutine; se correr bem mostra esta mensagem
         // e volta a carregar os dados, se falhar mostra o erro da API
-        executar("${dispositivo.nome} apagada") {
+        executar("${dispositivo.nome} deleted") {
             api.apagarDispositivo(dispositivo.id)
         }
 
@@ -58,7 +58,7 @@ class PortasViewModel(
     fun reativar(dispositivo: DispositivoGestao) =
         // executar (Comum.kt): corre o bloco numa coroutine; se correr bem mostra esta mensagem
         // e volta a carregar os dados, se falhar mostra o erro da API
-        executar("${dispositivo.nome} reativada") {
+        executar("${dispositivo.nome} reactivated") {
             api.alterarDispositivo(dispositivo.id, AlteracaoDispositivo(estado = "ativo"))
         }
 }

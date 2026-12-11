@@ -1,0 +1,21 @@
+%% Figure 7 - State machine for counting with two sensors (A = outside, B = inside)
+stateDiagram-v2
+    direction LR
+    Idle: Clear
+    Outside: Outside
+    Inside: Inside
+    Done: End
+    [*] --> Idle
+    Idle --> Outside: only A covered
+    Idle --> Inside: only B covered
+    Outside --> Inside: only B covered, count ENTRY
+    Inside --> Outside: only A covered, count EXIT
+    Outside --> Done: A and B clear 250 ms or 5 s idle
+    Inside --> Done: A and B clear 250 ms or 5 s idle
+    Done --> Idle: queue the crossings
+
+    note right of Done
+        0 crossings = person turned back (not counted)
+        Exit with 0 people inside = missed entry
+        Room locked = sensors ignored
+    end note

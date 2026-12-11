@@ -1,0 +1,93 @@
+%% Figure 3 - Data model (tam schema, PostgreSQL); identifiers translated from Portuguese
+erDiagram
+    USERS ||--o{ CARDS : "owns"
+    CARDS ||--o{ PERMISSIONS : "own time windows"
+    DEVICES ||--o{ ACCESS_LOGS : "records"
+    USERS |o--o{ ACCESS_LOGS : "identifies"
+    DEVICES ||--o{ SESSIONS : "hosts"
+    USERS |o--o{ SESSIONS : "opens and closes"
+    ACCESS_LOGS |o--o| SESSIONS : "starts"
+    SESSIONS |o--o{ PASSAGES : "counts"
+    DEVICES ||--o{ PASSAGES : "detects"
+    DEVICES |o--o{ ALERTS : "raises"
+    DEVICES ||--o{ COMMANDS : "receives"
+    USERS ||--o{ COMMANDS : "requests"
+
+    USERS {
+        bigint id PK
+        text name
+        text email "admin only"
+        text password_hash "bcrypt"
+        text role "admin, staff, lecturer"
+        timestamptz removed_at
+    }
+    ROLE_TIMETABLES {
+        bigint id PK
+        text role
+        smallint weekday "1 to 7"
+        time start_time
+        time end_time
+    }
+    CARDS {
+        bigint id PK
+        text uid UK "uppercase hex"
+        bigint user_id FK
+        text state "pending, active, revoked"
+    }
+    PERMISSIONS {
+        bigint id PK
+        bigint card_id FK
+        smallint weekday
+        time start_time
+        time end_time
+    }
+    DEVICES {
+        bigint id PK
+        text name UK
+        text mac UK
+        text api_key_hash "SHA-256"
+        text state
+        timestamptz last_contact
+        int people_inside
+    }
+    ACCESS_LOGS {
+        bigint id PK
+        bigint device_id FK
+        text card_uid
+        text source "card, remote"
+        text result "granted, denied"
+        text reason
+        timestamptz timestamp "insert only (trigger)"
+    }
+    SESSIONS {
+        bigint id PK
+        bigint device_id FK "one open per door"
+        bigint opened_by FK
+        timestamptz started_at
+        timestamptz ended_at
+        text end_reason
+        int entries
+        int exits
+    }
+    PASSAGES {
+        bigint id PK
+        bigint session_id FK
+        text direction "entry, exit"
+        timestamptz timestamp
+    }
+    ALERTS {
+        bigint id PK
+        text type
+        text description
+        boolean resolved
+    }
+    COMMANDS {
+        bigint id PK
+        text type "open"
+        text state "pending, executed, expired"
+        bigint created_by FK
+    }
+    SETTINGS {
+        text key PK
+        text value
+    }

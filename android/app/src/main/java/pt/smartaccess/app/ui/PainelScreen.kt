@@ -63,8 +63,8 @@ fun PainelScreen(utilizador: Utilizador, snackbar: SnackbarHostState, viewModel:
     ConteudoCarregado(estado, viewModel::recarregar) { dispositivos ->
         if (dispositivos.isEmpty()) {
             EstadoVazio(
-                Icons.Default.Home, "Nenhuma porta ativa",
-                if (utilizador.admin) "Ligue um Arduino e aprove-o em Gestao > Portas." else null,
+                Icons.Default.Home, "No active doors",
+                if (utilizador.admin) "Connect an Arduino and approve it in Management > Doors." else null,
             )
         } else {
             // Lista com scroll: so desenha os elementos visiveis no ecra (rapido mesmo com listas grandes)
@@ -96,12 +96,12 @@ fun PainelScreen(utilizador: Utilizador, snackbar: SnackbarHostState, viewModel:
             // Tocar fora do dialogo ou no botao 'voltar' do telemovel
             onDismissRequest = { aConfirmar = null },
             icon = { Icon(Icons.Default.Lock, contentDescription = null) },
-            title = { Text("Abrir ${dispositivo.nome}?") },
+            title = { Text("Open ${dispositivo.nome}?") },
             text = {
                 Text(
-                    "A porta e destrancada e comeca uma aula em seu nome. " +
-                        "Como foi aberta pela app, fica aberta ate alguem a fechar com um cartao ativo " +
-                        "(docente, funcionario ou administrador)."
+                    "The door is unlocked and a session starts in your name. " +
+                        "Because it was opened from the app, it stays open until someone closes it with an active card " +
+                        "(lecturer, staff or administrator)."
                 )
             },
             // Botao de confirmar: e aqui que a acao e feita (chama o ViewModel) e o dialogo fecha
@@ -111,11 +111,11 @@ fun PainelScreen(utilizador: Utilizador, snackbar: SnackbarHostState, viewModel:
                     viewModel.abrirPorta(dispositivo)
                     // Fecha o dialogo
                     aConfirmar = null
-                }) { Text("Abrir") }
+                }) { Text("Open") }
             },
             // Botao Cancelar: so fecha o dialogo
             dismissButton = {
-                TextButton(onClick = { aConfirmar = null }) { Text("Cancelar") }
+                TextButton(onClick = { aConfirmar = null }) { Text("Cancel") }
             },
         )
     }
@@ -126,15 +126,15 @@ fun PainelScreen(utilizador: Utilizador, snackbar: SnackbarHostState, viewModel:
 private fun Resumo(dispositivos: List<Dispositivo>) {
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Numero(
-            "${dispositivos.count { it.online }}/${dispositivos.size}", "Portas online",
+            "${dispositivos.count { it.online }}/${dispositivos.size}", "Doors online",
             MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer, Modifier.weight(1f),
         )
         Numero(
-            "${dispositivos.count { it.aula != null }}", "Aulas agora",
+            "${dispositivos.count { it.aula != null }}", "Sessions now",
             MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer, Modifier.weight(1f),
         )
         Numero(
-            "${dispositivos.sumOf { it.pessoasDentro }}", "Pessoas dentro",
+            "${dispositivos.sumOf { it.pessoasDentro }}", "People inside",
             MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.colorScheme.onTertiaryContainer, Modifier.weight(1f),
         )
     }
@@ -166,7 +166,7 @@ private fun CartaoDispositivo(
             Column(Modifier.weight(1f)) {
                 Text(dispositivo.nome, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                 Text(
-                    dispositivo.ultimoContacto?.let { "Ultimo contacto ${formatarData(it).takeLast(5)}" } ?: "Sem contacto",
+                    dispositivo.ultimoContacto?.let { "Last contact ${formatarData(it).takeLast(5)}" } ?: "No contact",
                     style = MaterialTheme.typography.bodySmall,
                     color = c.onSurfaceVariant,
                 )
@@ -176,9 +176,9 @@ private fun CartaoDispositivo(
 
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (dispositivo.portaAberta) Etiqueta("Aberta", c.secondaryContainer, c.onSecondaryContainer)
-            else Etiqueta("Trancada", c.surfaceContainerHighest, c.onSurfaceVariant)
-            Etiqueta("${dispositivo.pessoasDentro} dentro", c.surfaceContainerHighest, c.onSurfaceVariant)
+            if (dispositivo.portaAberta) Etiqueta("Open", c.secondaryContainer, c.onSecondaryContainer)
+            else Etiqueta("Locked", c.surfaceContainerHighest, c.onSurfaceVariant)
+            Etiqueta("${dispositivo.pessoasDentro} inside", c.surfaceContainerHighest, c.onSurfaceVariant)
         }
 
         // Aula a decorrer: quem a abriu, ha quanto tempo e quantos entraram/sairam
@@ -190,17 +190,17 @@ private fun CartaoDispositivo(
                     Avatar(aula.dono, aula.donoPerfil, tamanho = 40.dp)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("Aula a decorrer", style = MaterialTheme.typography.labelMedium, color = c.secondary)
-                        Text(aula.dono ?: "Abertura sem dono", style = MaterialTheme.typography.titleSmall)
+                        Text("Session in progress", style = MaterialTheme.typography.labelMedium, color = c.secondary)
+                        Text(aula.dono ?: "Opening without owner", style = MaterialTheme.typography.titleSmall)
                         Text(
-                            "Desde ${formatarData(aula.inicio).takeLast(5)} (${duracao(aula.inicio, null)})",
+                            "Since ${formatarData(aula.inicio).takeLast(5)} (${duracao(aula.inicio, null)})",
                             style = MaterialTheme.typography.bodySmall,
                             color = c.onSurfaceVariant,
                         )
                     }
                     Column(horizontalAlignment = Alignment.End) {
                         Text("${aula.entradas} / ${aula.saidas}", style = MaterialTheme.typography.titleMedium)
-                        Text("entr. / saidas", style = MaterialTheme.typography.labelSmall, color = c.onSurfaceVariant)
+                        Text("entries / exits", style = MaterialTheme.typography.labelSmall, color = c.onSurfaceVariant)
                     }
                 }
             }
@@ -210,26 +210,26 @@ private fun CartaoDispositivo(
         // Ultimo acesso a esta porta (null se nunca houve nenhum)
         val ultimo = dispositivo.ultimoAcesso
         if (ultimo == null) {
-            Text("Ainda sem acessos", style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+            Text("No access yet", style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
         } else {
             val concedido = ultimo.resultado == "concedido"
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Ultimo acesso", style = MaterialTheme.typography.labelMedium, color = c.onSurfaceVariant)
+                    Text("Last access", style = MaterialTheme.typography.labelMedium, color = c.onSurfaceVariant)
                     Text(
-                        "${ultimo.utilizador ?: "Cartao desconhecido"} - ${formatarData(ultimo.dataHora).takeLast(5)}",
+                        "${ultimo.utilizador ?: "Unknown card"} - ${formatarData(ultimo.dataHora).takeLast(5)}",
                         style = MaterialTheme.typography.bodyMedium,
                     )
                     ultimo.motivo?.let {
                         Text(
-                            textoMotivo(it) + if (ultimo.origem == "remoto") " (remoto)" else "",
+                            textoMotivo(it) + if (ultimo.origem == "remoto") " (remote)" else "",
                             style = MaterialTheme.typography.bodySmall,
                             color = c.onSurfaceVariant,
                         )
                     }
                 }
-                if (concedido) Etiqueta("Concedido", c.secondaryContainer, c.onSecondaryContainer)
-                else Etiqueta("Negado", c.errorContainer, c.onErrorContainer)
+                if (concedido) Etiqueta("Granted", c.secondaryContainer, c.onSecondaryContainer)
+                else Etiqueta("Denied", c.errorContainer, c.onErrorContainer)
             }
         }
 
@@ -243,12 +243,12 @@ private fun CartaoDispositivo(
             ) {
                 when {
                     aAbrir -> CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-                    dispositivo.portaAberta -> Text("Aula a decorrer")
-                    !dispositivo.online -> Text("Porta sem contacto")
+                    dispositivo.portaAberta -> Text("Session in progress")
+                    !dispositivo.online -> Text("Door offline")
                     else -> {
                         Icon(Icons.Default.Lock, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("Abrir porta a distancia")
+                        Text("Open door remotely")
                     }
                 }
             }

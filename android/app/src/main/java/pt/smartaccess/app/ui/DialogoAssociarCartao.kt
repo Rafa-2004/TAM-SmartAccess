@@ -102,15 +102,15 @@ fun DialogoAssociarCartao(
                     OutlinedTextField(
                         value = uidEscrito,
                         onValueChange = { if (it.length <= 40) uidEscrito = it },
-                        label = { Text("UID do cartao") },
-                        placeholder = { Text("ex.: 8DF36E69") },
+                        label = { Text("Card UID") },
+                        placeholder = { Text("e.g. 8DF36E69") },
                         supportingText = {
                             Text(
                                 when {
-                                    uid.isEmpty() -> "Aparece no Monitor Serie ao passar o cartao"
-                                    !uidValido -> "So 0-9 e A-F, entre 8 e 20 caracteres"
-                                    uid != uidEscrito -> "Fica guardado como $uid"
-                                    else -> "UID valido"
+                                    uid.isEmpty() -> "Shown in the Serial Monitor when the card is tapped"
+                                    !uidValido -> "Only 0-9 and A-F, 8 to 20 characters"
+                                    uid != uidEscrito -> "Will be saved as $uid"
+                                    else -> "Valid UID"
                                 }
                             )
                         },
@@ -122,14 +122,14 @@ fun DialogoAssociarCartao(
                 } else {
                     Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = MaterialTheme.shapes.small) {
                         Text(
-                            "Cartao $uidFixo",
+                            "Card $uidFixo",
                             modifier = Modifier.fillMaxWidth().padding(12.dp),
                             style = MaterialTheme.typography.titleMedium,
                         )
                     }
                 }
                 Spacer(Modifier.height(12.dp))
-                Text("Pertence a", style = MaterialTheme.typography.labelLarge)
+                Text("Belongs to", style = MaterialTheme.typography.labelLarge)
                 Spacer(Modifier.height(8.dp))
                 SeletorPessoa(pessoas, escolha) { escolha = it }
             }
@@ -140,10 +140,10 @@ fun DialogoAssociarCartao(
                 onClick = { escolha?.let { aoConfirmar(uid, it) } },
                 // So deixa associar com um UID valido e uma pessoa escolhida
                 enabled = uidValido && escolha != null,
-            ) { Text("Associar") }
+            ) { Text("Assign") }
         },
         // Botao Cancelar: so fecha o dialogo
-        dismissButton = { TextButton(onClick = aoFechar) { Text("Cancelar") } },
+        dismissButton = { TextButton(onClick = aoFechar) { Text("Cancel") } },
     )
 }
 
@@ -163,14 +163,14 @@ private fun SeletorPessoa(pessoas: List<Utilizador>, escolha: EscolhaPessoa?, ao
     // Ja existe alguem com este nome exato? (entao nao oferece criar)
     val nomeExato = pessoas.any { it.nome.trim().equals(pesquisa.trim(), ignoreCase = true) }
 
-    CampoPesquisa(pesquisa, { pesquisa = it }, "Pesquisar pelo nome")
+    CampoPesquisa(pesquisa, { pesquisa = it }, "Search by name")
     Spacer(Modifier.height(4.dp))
     encontradas.take(MAX_RESULTADOS).forEach { p ->
         LinhaPessoa(p.nome, p.perfil, Modifier.clickable { aoEscolher(EscolhaPessoa.Existente(p)) })
     }
     if (encontradas.size > MAX_RESULTADOS) {
         Text(
-            "+${encontradas.size - MAX_RESULTADOS} pessoas: escreva mais do nome",
+            "+${encontradas.size - MAX_RESULTADOS} people: type more of the name",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(8.dp),
@@ -190,17 +190,17 @@ private fun SeletorPessoa(pessoas: List<Utilizador>, escolha: EscolhaPessoa?, ao
             }
             Spacer(Modifier.width(12.dp))
             Column {
-                Text("Criar \"${pesquisa.trim()}\"", fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
+                Text("Create \"${pesquisa.trim()}\"", fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
                 Text(
-                    if (encontradas.isEmpty()) "Ninguem com este nome. Criar uma pessoa nova"
-                    else "Criar uma pessoa nova com este nome",
+                    if (encontradas.isEmpty()) "Nobody with this name. Create a new person"
+                    else "Create a new person with this name",
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
         }
     } else if (pesquisa.isBlank() && pessoas.isEmpty()) {
         Text(
-            "Ainda nao ha pessoas: escreva um nome para criar a primeira.",
+            "No people yet: type a name to create the first one.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -226,12 +226,12 @@ private fun PessoaEscolhida(escolha: EscolhaPessoa, aoMudarPerfil: (String) -> U
             Column(Modifier.weight(1f)) {
                 Text(escolha.nome, style = MaterialTheme.typography.titleMedium)
                 Text(
-                    if (escolha is EscolhaPessoa.Nova) "Pessoa nova (so cartao)" else textoPerfil(perfil),
+                    if (escolha is EscolhaPessoa.Nova) "New person (card only)" else textoPerfil(perfil),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            TextButton(onClick = aoTrocar) { Text("Trocar") }
+            TextButton(onClick = aoTrocar) { Text("Change") }
         }
         // Uma pessoa nova pode ser docente ou funcionario (um administrador precisa de conta: criar em Pessoas)
         if (escolha is EscolhaPessoa.Nova) {

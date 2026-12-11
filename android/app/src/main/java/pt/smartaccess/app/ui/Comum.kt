@@ -144,10 +144,10 @@ fun <T> ConteudoCarregado(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            Text("Nao foi possivel carregar", style = MaterialTheme.typography.titleMedium)
+            Text("Could not load", style = MaterialTheme.typography.titleMedium)
             Text(estado.mensagem, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
             Spacer(Modifier.height(12.dp))
-            Button(onClick = aoTentarDeNovo) { Text("Tentar de novo") }
+            Button(onClick = aoTentarDeNovo) { Text("Try again") }
         }
         is Carregamento.Sucesso -> conteudo(estado.dados)
     }
@@ -162,7 +162,7 @@ fun MensagemVazia(texto: String) {
 }
 
 // Abreviaturas dos dias; o indice e dia_semana - 1 (1 = segunda ... 7 = domingo)
-val DIAS_SEMANA = listOf("Seg", "Ter", "Qua", "Qui", "Sex", "Sab", "Dom")
+val DIAS_SEMANA = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 
 private val FORMATO_DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")
 
@@ -176,14 +176,14 @@ fun formatarData(iso: String): String =
 
 // Codigo do motivo de um registo -> texto para mostrar
 fun textoMotivo(motivo: String?): String = when (motivo) {
-    "cartao_desconhecido" -> "Cartao desconhecido"
-    "cartao_pendente" -> "Cartao por aprovar"
-    "cartao_revogado" -> "Cartao revogado"
-    "fora_do_horario" -> "Fora do horario"
-    "aula_a_decorrer" -> "Aula de outro docente a decorrer"
-    "inicio_aula" -> "Inicio de aula"
-    "fim_aula" -> "Fim de aula"
-    "abertura_remota" -> "Abertura remota"
+    "cartao_desconhecido" -> "Unknown card"
+    "cartao_pendente" -> "Card pending approval"
+    "cartao_revogado" -> "Card revoked"
+    "fora_do_horario" -> "Outside timetable"
+    "aula_a_decorrer" -> "Another lecturer's session in progress"
+    "inicio_aula" -> "Session start"
+    "fim_aula" -> "Session end"
+    "abertura_remota" -> "Remote opening"
     null -> ""
     else -> motivo
 }
@@ -193,29 +193,29 @@ val PERFIS = listOf("admin", "funcionario", "docente")
 
 // Codigo do perfil -> nome para mostrar
 fun textoPerfil(perfil: String?): String = when (perfil) {
-    "admin" -> "Docente administrador"
-    "funcionario" -> "Funcionario"
-    "docente" -> "Docente"
+    "admin" -> "Administrator"
+    "funcionario" -> "Staff"
+    "docente" -> "Lecturer"
     null -> ""
     else -> perfil
 }
 
 // Regras de cada perfil, em texto (dialogos e ecra de horarios)
 fun descricaoPerfil(perfil: String): String = when (perfil) {
-    "admin" -> "Unico com conta na app. Entra a qualquer hora e fecha qualquer aula"
-    "funcionario" -> "So cartao. Horario alargado, pode fechar qualquer aula"
-    "docente" -> "So cartao. Entra no seu horario e fecha a aula que abriu (ou uma aberta pela app)"
+    "admin" -> "Only role with an app account. Enters at any time and closes any session"
+    "funcionario" -> "Card only. Extended timetable, can close any session"
+    "docente" -> "Card only. Enters within their timetable and closes the session they opened (or one opened from the app)"
     else -> ""
 }
 
 // Porque e que uma aula acabou (motivo_fim) -> texto
 fun textoMotivoFim(motivo: String?): String = when (motivo) {
-    "dono" -> "pelo dono da aula"
-    "admin" -> "por um administrador"
-    "funcionario" -> "por um funcionario"
-    "docente" -> "por um docente (aula aberta pela app)"
-    "offline" -> "sem rede, no proprio Arduino"
-    "sistema" -> "pelo sistema (porta reiniciada)"
+    "dono" -> "by the session owner"
+    "admin" -> "by an administrator"
+    "funcionario" -> "by a staff member"
+    "docente" -> "by a lecturer (session opened from the app)"
+    "offline" -> "offline, on the Arduino itself"
+    "sistema" -> "by the system (door restarted)"
     else -> ""
 }
 

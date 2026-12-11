@@ -166,7 +166,7 @@ fun CampoPesquisa(valor: String, aoMudar: (String) -> Unit, dica: String, modifi
         leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
         trailingIcon = {
             if (valor.isNotEmpty()) {
-                IconButton(onClick = { aoMudar("") }) { Icon(Icons.Default.Clear, contentDescription = "Limpar") }
+                IconButton(onClick = { aoMudar("") }) { Icon(Icons.Default.Clear, contentDescription = "Clear") }
             }
         },
         singleLine = true,

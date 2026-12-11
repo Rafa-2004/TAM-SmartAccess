@@ -13,10 +13,10 @@ import java.time.LocalDate
 
 // dias = quantos dias para tras alem de hoje (null = sem limite)
 enum class Periodo(val titulo: String, val dias: Long?) {
-    HOJE("Hoje", 0),
-    SEMANA("7 dias", 6),
-    MES("30 dias", 29),
-    TUDO("Tudo", null),
+    HOJE("Today", 0),
+    SEMANA("7 days", 6),
+    MES("30 days", 29),
+    TUDO("All", null),
 }
 
 // Filtros escolhidos no ecra Registos
@@ -76,7 +76,7 @@ class RegistosViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                // o filtro por utilizador fica so com "Todos"
+                // o filtro por utilizador fica so com "All"
             }
         }
     }

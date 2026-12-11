@@ -26,7 +26,7 @@ class HorariosViewModel(
     fun guardar(perfil: String, horario: List<Permissao>) =
         // executar (Comum.kt): corre o bloco numa coroutine; se correr bem mostra esta mensagem
         // e volta a carregar os dados, se falhar mostra o erro da API
-        executar("Horario do ${textoPerfil(perfil).lowercase()} guardado") {
+        executar("${textoPerfil(perfil)} timetable saved") {
             api.definirHorario(perfil, horario)
         }
 }

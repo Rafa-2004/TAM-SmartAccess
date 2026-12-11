@@ -46,8 +46,8 @@ fun AulasScreen(utilizador: Utilizador, snackbar: SnackbarHostState, viewModel: 
     ConteudoCarregado(estado, viewModel::recarregar) { aulas ->
         if (aulas.isEmpty()) {
             EstadoVazio(
-                Icons.Default.DateRange, "Ainda nao houve aulas",
-                if (utilizador.admin) "Uma aula comeca quando alguem passa o cartao numa porta fechada." else null,
+                Icons.Default.DateRange, "No sessions yet",
+                if (utilizador.admin) "A session starts when someone taps a card on a locked door." else null,
             )
         } else {
             // Lista com scroll: so desenha os elementos visiveis no ecra (rapido mesmo com listas grandes)
@@ -75,10 +75,10 @@ private fun CartaoAula(aula: Aula) {
                 Avatar(aula.dono, aula.donoPerfil)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(aula.dono ?: "Abertura sem dono", style = MaterialTheme.typography.titleMedium)
+                    Text(aula.dono ?: "Opening without owner", style = MaterialTheme.typography.titleMedium)
                     Text(aula.dispositivo, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
                 }
-                if (aula.aDecorrer) Etiqueta("A decorrer", c.secondary, c.onSecondary)
+                if (aula.aDecorrer) Etiqueta("In progress", c.secondary, c.onSecondary)
                 else Etiqueta(duracao(aula.inicio, aula.fim), c.surfaceContainerHighest, c.onSurfaceVariant)
             }
             Spacer(Modifier.height(8.dp))
@@ -97,14 +97,14 @@ private fun CartaoAula(aula: Aula) {
 
             Spacer(Modifier.height(12.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Contador("Entradas", aula.entradas, Modifier.weight(1f))
-                Contador("Saidas", aula.saidas, Modifier.weight(1f))
+                Contador("Entries", aula.entradas, Modifier.weight(1f))
+                Contador("Exits", aula.saidas, Modifier.weight(1f))
             }
 
             if (aula.entradasNaoDetetadas > 0) {
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "${aula.entradasNaoDetetadas} entrada(s) nao detetada(s) pelos sensores",
+                    "${aula.entradasNaoDetetadas} entry(ies) missed by the sensors",
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall,
                 )
@@ -112,7 +112,7 @@ private fun CartaoAula(aula: Aula) {
             if (!aula.aDecorrer) {
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "Fechada " + (aula.fechadaPor?.let { "por $it" } ?: textoMotivoFim(aula.motivoFim)),
+                    "Closed " + (aula.fechadaPor?.let { "by $it" } ?: textoMotivoFim(aula.motivoFim)),
                     style = MaterialTheme.typography.bodySmall,
                 )
             }

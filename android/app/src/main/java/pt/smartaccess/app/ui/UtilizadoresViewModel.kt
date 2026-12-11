@@ -40,7 +40,7 @@ class UtilizadoresViewModel(
     fun criar(novo: NovoUtilizador) =
         // executar (Comum.kt): corre o bloco numa coroutine; se correr bem mostra esta mensagem
         // e volta a carregar os dados, se falhar mostra o erro da API
-        executar("${novo.nome} criado como ${textoPerfil(novo.perfil).lowercase()}") {
+        executar("${novo.nome} created as ${textoPerfil(novo.perfil).lowercase()}") {
             api.criarUtilizador(novo)
         }
 
@@ -48,7 +48,7 @@ class UtilizadoresViewModel(
     fun mudarPerfil(utilizador: Utilizador, alteracao: AlteracaoUtilizador) =
         // executar (Comum.kt): corre o bloco numa coroutine; se correr bem mostra esta mensagem
         // e volta a carregar os dados, se falhar mostra o erro da API
-        executar("${utilizador.nome} passou a ${textoPerfil(alteracao.perfil).lowercase()}") {
+        executar("${utilizador.nome} is now ${textoPerfil(alteracao.perfil).lowercase()}") {
             api.alterarUtilizador(utilizador.id, alteracao)
         }
 
@@ -56,7 +56,7 @@ class UtilizadoresViewModel(
     fun remover(utilizador: Utilizador) =
         // executar (Comum.kt): corre o bloco numa coroutine; se correr bem mostra esta mensagem
         // e volta a carregar os dados, se falhar mostra o erro da API
-        executar("${utilizador.nome} removido") {
+        executar("${utilizador.nome} removed") {
             api.removerUtilizador(utilizador.id)
         }
 
@@ -64,7 +64,7 @@ class UtilizadoresViewModel(
     fun associar(uid: String, escolha: EscolhaPessoa) =
         // executar (Comum.kt): corre o bloco numa coroutine; se correr bem mostra esta mensagem
         // e volta a carregar os dados, se falhar mostra o erro da API
-        executar("Cartao $uid associado a ${escolha.nome}") {
+        executar("Card $uid assigned to ${escolha.nome}") {
             val pendente = _cartoes.value.firstOrNull { it.uid == uid && it.estado == "pendente" }
             associarCartao(api, uid, escolha, pendente?.id)
         }

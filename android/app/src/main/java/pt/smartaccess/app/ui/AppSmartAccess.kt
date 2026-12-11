@@ -73,11 +73,11 @@ fun AppSmartAccess(sessaoViewModel: SessaoViewModel = viewModel()) {
 
 // Separadores da barra de baixo; soAdmin = so aparece ao administrador
 private enum class Separador(val titulo: String, val icone: ImageVector, val soAdmin: Boolean) {
-    PAINEL("Painel", Icons.Default.Home, false),
-    AULAS("Aulas", Icons.Default.DateRange, false),
-    REGISTOS("Registos", Icons.AutoMirrored.Filled.List, false),
-    GESTAO("Gestao", Icons.Default.Settings, true),
-    ALERTAS("Alertas", Icons.Default.Warning, true),
+    PAINEL("Dashboard", Icons.Default.Home, false),
+    AULAS("Sessions", Icons.Default.DateRange, false),
+    REGISTOS("Logs", Icons.AutoMirrored.Filled.List, false),
+    GESTAO("Management", Icons.Default.Settings, true),
+    ALERTAS("Alerts", Icons.Default.Warning, true),
 }
 
 // Ecra principal: barra de topo (titulo, utilizador, Sair), barra de separadores e o separador ativo
@@ -109,7 +109,7 @@ private fun EcraPrincipal(utilizador: Utilizador, aoSair: () -> Unit) {
                 },
                 actions = {
                     IconButton(onClick = aoSair) {
-                        Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = "Sair")
+                        Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = "Log out")
                     }
                 },
             )

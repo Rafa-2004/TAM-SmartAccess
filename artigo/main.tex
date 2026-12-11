@@ -30,10 +30,20 @@
 \title{SmartAccess: Classroom Access Control with RFID Cards, People Counting and Mobile Management}
 
 \author{
-\IEEEauthorblockN{David Mendes, Dinis Jesus, Rafael Ferreira}
-\IEEEauthorblockA{BSc in Computer Engineering\\
-School of Technology and Management of Oliveira do Hospital (ESTGOH)\\
-Polytechnic University of Coimbra, Portugal}
+\IEEEauthorblockN{David Nascimento Mendes}
+\IEEEauthorblockA{ESTGOH, Polytechnic University of Coimbra\\
+Oliveira do Hospital, Portugal\\
+a2023134616@alunos.estgoh.ipc.pt}
+\and
+\IEEEauthorblockN{Dinis Ramalheira de Jesus}
+\IEEEauthorblockA{ESTGOH, Polytechnic University of Coimbra\\
+Oliveira do Hospital, Portugal\\
+a2023153073@alunos.estgoh.ipc.pt}
+\and
+\IEEEauthorblockN{Rafael Oliveira Borges Ferreira}
+\IEEEauthorblockA{ESTGOH, Polytechnic University of Coimbra\\
+Oliveira do Hospital, Portugal\\
+a2022158179@alunos.estgoh.ipc.pt}
 }
 
 \maketitle
@@ -51,7 +61,7 @@ access control, RFID, NFC, Internet of Things, people counting, REST API, Androi
 \section{Introduction}
 % =====================================================================
 
-The Internet of Things (IoT) connects everyday objects such as sensors and locks to online services, so that a building can be observed and acted upon remotely. Previous work has shown that low-cost IoT systems built around an Arduino, a web service and a mobile application can monitor indoor spaces in real time~\cite{marques2016indoor}. Access control, i.e.\ deciding who may enter a room, when, and keeping a record of it, is one of the most natural applications of this approach.
+The Internet of Things (IoT) connects everyday objects such as sensors and locks to online services, so that a building can be observed and acted upon remotely. Previous work has shown that low-cost IoT systems built around an Arduino, a web service and a mobile application can monitor indoor spaces in real time, including university laboratories that double as classrooms~\cite{marques2016indoor,marques2019lab}. Access control, i.e.\ deciding who may enter a room, when, and keeping a record of it, is one of the most natural applications of this approach.
 
 In an engineering school, technical rooms hold computers and laboratory equipment and are used by many lecturers, staff and students. They are usually locked with a key kept at the reception desk. Keys are easily lost or duplicated, whoever holds one can enter at any time, revoking access means getting the key back or changing the lock and, above all, nothing records who opened the room and when.
 
@@ -84,7 +94,7 @@ Prevents card lending & No & No & No \\
 
 \subsection{The problem left open}
 
-A card lock tells us who opened a room, but not how many people are inside or who should close it. Picture a technical room at 6~p.m. A lecturer opened it with her card at 4~p.m., taught her class and left; one student stayed behind and another came in later. The lock knows who opened the room, but not that two people are still inside, nor whether the person now tapping a card is entitled to lock it. If it is another lecturer, he may end a class that is not his; if nobody locks it, the room stays open overnight. The root cause is that a typical RFID lock treats each card read as an isolated event~\cite{kassim2023rfid}, whereas in a school opening a door starts a period of use that has someone in charge. Doorway people counters solve a different part of the problem, namely how many people passed and in which direction~\cite{gabl2019sensor}, but they are seldom linked to who opened the room.
+A card lock tells us who opened a room, but not how many people are inside or who should close it. Picture a technical room at 6~p.m. A lecturer opened it with her card at 4~p.m., taught her class and left; one student stayed behind and another came in later. The lock knows who opened the room, but not that two people are still inside, nor whether the person now tapping a card is entitled to lock it. If it is another lecturer, he may end a class that is not his; if nobody locks it, the room stays open overnight. The root cause is that a typical RFID lock treats each card read as an isolated event~\cite{mansur2017nfc,ng2023hotel}, whereas in a school opening a door starts a period of use that has someone in charge. Doorway people counters solve a different part of the problem, namely how many people passed and in which direction~\cite{gabl2019sensor,tian2021wifi}, but they are seldom linked to who opened the room.
 
 \subsection{Goal and contributions}
 
@@ -105,27 +115,39 @@ Section~\ref{sec:relacionado} reviews related work, Section~\ref{sec:metodos} de
 \label{sec:relacionado}
 % =====================================================================
 
-Kassim \emph{et al.}~\cite{kassim2023rfid} propose an RFID access control architecture made of tags, readers, antennas, Java software and a database, which only lets authorised people in and stores their entry and exit times. Mansur \emph{et al.}~\cite{mansur2017nfc} built a smart gate for a university campus that reads the students' NFC identity cards with a PN532 module, and report the best reading distance and the response time of their prototype. Ng \emph{et al.}~\cite{ng2023hotel} developed an NFC door system for hotel rooms in which the guest's smartphone emulates the key card (Host Card Emulation) and evaluated it with guests and staff from several hotels. In an academic setting, Zhao \emph{et al.}~\cite{zhao2022classroom} combine IoT devices, RFID and face recognition to take student attendance in classrooms, showing that the classroom is a natural target for these technologies. These works share our choice of keeping permissions and history in a central database; none of them, however, models what happens \emph{after} the door opens: who is responsible, how many people are inside and who may close the room.
+\subsection{Card-based access control in campuses and buildings}
 
-For people counting, Gabl and Stummer~\cite{gabl2019sensor} designed a doorway sensor for medical offices that combines two time-of-flight distance sensors, a magnetic contact and a radar motion detector to measure consultation times. We follow the same principle of using two sensors to infer the direction of a passage, but with cheaper and less accurate ultrasonic sensors, and we link the count to access control. Our architecture also follows the pattern used by Marques and Pitarma~\cite{marques2016indoor}: low-cost sensing nodes based on an Arduino, a web service that stores the data, and a mobile application for real-time consultation. Table~\ref{tab:comparacao} summarises the comparison.
+Mansur \emph{et al.}~\cite{mansur2017nfc} deployed an NFC barrier gate at a university entrance: academics present their NFC identity card to a PN532 reader, registered cards raise the barrier, the data stored on the card is encrypted and every passage is recorded on an online server. Ng \emph{et al.}~\cite{ng2023hotel} replaced the plastic key card of hotel rooms with a smartphone that emulates an NFC card (Host Card Emulation) and evaluated the system with guests and staff. In higher education, Zhao \emph{et al.}~\cite{zhao2022classroom} combine RFID with face recognition to automate attendance in college classrooms, and Anagnostopoulos \emph{et al.}~\cite{anagnostopoulos2021campus} survey IoT surveillance for smart campuses, organising the field into physical infrastructure, enabling technologies, analytics, security and open research issues. Closer to our own setting, Marques and Pitarma~\cite{marques2019lab} built iAQ+, an Arduino-based system that monitors laboratories also used as classrooms and makes the data available through a web portal and a smartphone app; we follow the same pattern of low-cost sensing nodes, a web service and a mobile app~\cite{marques2016indoor}, applied to access rather than air quality. All these systems keep identities and history on a server, but none of them models what happens \emph{after} the door opens: who is responsible, how many people are inside and who may close the room.
+
+\subsection{People counting at doorways}
+
+Occupancy can be measured with cameras, Wi-Fi, passive infrared, CO$_2$ or electricity data, each with its own cost, accuracy and privacy trade-offs~\cite{sun2020occupancy}. At the doorway, Gabl and Stummer~\cite{gabl2019sensor} detect direction by combining two time-of-flight sensors with a door contact and a radar motion detector; Tian \emph{et al.}~\cite{tian2021wifi} count people entering and leaving a room from changes in Wi-Fi signals; and Yang \emph{et al.}~\cite{yang2023radar} follow each person's trajectory with a MIMO radar to decide whether they entered or left. Violatto and Pandharipande~\cite{violatto2020anomaly} note that faulty counts degrade the applications that depend on them and propose classifying such anomalies automatically. We use the cheapest option, two ultrasonic sensors, and rather than trusting the count we tie it to the session and raise alerts when it becomes inconsistent.
+
+\subsection{Security of IoT access systems}
+
+Surveys of IoT security stress that constrained devices, wireless links and cloud back ends each open their own attack surface~\cite{hassija2019survey}, and the same applies to smart-home devices such as connected locks~\cite{hammi2022smarthome}. Caballero-Gil \emph{et al.}~\cite{caballero2023smartlocks} examined popular commercial smart locks through their Android apps and Bluetooth links and found weaknesses in both. Alotaibi \emph{et al.}~\cite{alotaibi2025auth} review authentication methods for resource-limited IoT devices and discuss stronger options such as biometrics. These works informed our per-device keys and the weaknesses discussed in Section~\ref{sec:limitacoes}. Table~\ref{tab:comparacao} compares SmartAccess with the closest systems.
 
 \begin{table}[!t]
 \centering
 \caption{Comparison with related work}
 \label{tab:comparacao}
 \footnotesize
-\begin{tabular}{@{}L{1.6cm}cccc@{}}
+\begin{tabular}{@{}l@{\hspace{5pt}}l@{\hspace{5pt}}l@{\hspace{5pt}}l@{\hspace{5pt}}l@{\hspace{5pt}}l@{}}
 \toprule
-Work & Credential & Timetables & Counting & Mobile app \\
+Work & Credential & Access rules & Counting & App & Log \\
 \midrule
-\cite{kassim2023rfid} & RFID & -- & -- & -- \\
-\cite{mansur2017nfc} & NFC & -- & -- & -- \\
-\cite{ng2023hotel} & NFC (HCE) & -- & -- & Yes \\
-\cite{zhao2022classroom} & RFID+face & -- & -- & -- \\
-\cite{gabl2019sensor} & -- & -- & Yes (ToF) & -- \\
-SmartAccess & RFID & Role/card & Yes (US) & Yes \\
+\cite{mansur2017nfc} & NFC card & Registered cards & No & n.r. & Yes \\
+\cite{ng2023hotel} & Phone (HCE) & Per guest & No & Yes & n.r. \\
+\cite{zhao2022classroom} & RFID + face & N/A & No & n.r. & Yes \\
+\cite{marques2019lab} & None & N/A & No & Yes & Yes \\
+\cite{gabl2019sensor} & None & N/A & 2 ToF + radar & No & Yes \\
+\cite{tian2021wifi} & None & N/A & Wi-Fi & No & n.r. \\
+\cite{yang2023radar} & None & N/A & MIMO radar & No & n.r. \\
+SmartAccess & RFID card & Role + card & 2 ultrasonic & Yes & Yes \\
 \bottomrule
 \end{tabular}
+
+\vspace{2pt}\raggedright\scriptsize N/A: not an access control system; n.r.: not reported.
 \end{table}
 
 % =====================================================================
@@ -139,7 +161,14 @@ The requirements derive from three questions that a classroom door must answer: 
 
 \subsection{Hardware and software}
 
-Each door uses an Arduino UNO WiFi Rev2 (ATmega4809 with a u-blox NINA-W102 Wi-Fi module) and the components in Table~\ref{tab:hardware}. The RC522 reads ISO/IEC 14443 cards over SPI. The two HC-SR04 sensors sit on either side of the door frame: sensor~A detects presence outside and sensor~B inside. An early version used a servo motor to emulate the lock; it was removed because its current spikes dropped the Wi-Fi connection, and the door state is now shown with LEDs.
+Each door uses an Arduino UNO WiFi Rev2 (ATmega4809 with a u-blox NINA-W102 Wi-Fi module) and the components in Table~\ref{tab:hardware}. The RC522 reads ISO/IEC 14443 cards over SPI. The two HC-SR04 sensors sit on either side of the door frame: sensor~A detects presence outside and sensor~B inside. An early version used a servo motor to emulate the lock; it was removed because its current spikes dropped the Wi-Fi connection, and the door state is now shown with LEDs. Fig.~\ref{fig:prototipo} shows the assembled prototype.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{prototype.jpg}
+\caption{Assembled door prototype: Arduino UNO WiFi Rev2 (top left), RC522 reader and red/green LEDs (centre), 16$\times$2 LCD showing the door name and the idle message (in Portuguese, ``Tap your card''), and the two HC-SR04 sensors (bottom).}
+\label{fig:prototipo}
+\end{figure}
 
 \begin{table}[!t]
 \centering
@@ -165,34 +194,34 @@ The firmware is written in C++ (1051 lines) with the MFRC522, WiFiNINA, ArduinoH
 
 \subsection{Architecture: the door executes, the API decides}
 
-The door knows nothing about rules. The Arduino reads the card UID, sends it to the API and obeys the answer: \code{abrir} (open), \code{fechar} (close) or \code{negado} (denied) with a reason. Revoking a card or changing a timetable in the app therefore takes effect on the next read, at every door, without touching the firmware (NFR1). As Fig.~\ref{fig:arquitetura} shows, the door and the app never talk to each other: both call the stateless REST API, which is the only tier that reads from and writes to the database.
+The door knows nothing about rules. The Arduino reads the card UID, sends it to the API and obeys the answer: \emph{open}, \emph{close} or \emph{denied} with a reason. Revoking a card or changing a timetable in the app therefore takes effect on the next read, at every door, without touching the firmware (NFR1). As Fig.~\ref{fig:arquitetura} shows, the door and the app never talk to each other: both call the stateless REST API, which is the only tier that reads from and writes to the database.
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=0.74\textwidth]{01-arquitetura.png}
+\includegraphics[width=0.66\textwidth]{en/01-architecture.pdf}
 \caption{SmartAccess architecture: the door (Arduino) and the Android app only talk to the REST API, the sole tier with database access.}
 \label{fig:arquitetura}
 \end{figure*}
 
 \subsection{The session as the central entity}
 
-When a valid card opens a room, the API inserts a row into the \code{aulas} (sessions) table holding the owner and the access record that created it. From then on, every passage detected by the sensors is attached to that session, and the next card read no longer asks ``may I come in?'' but ``may I close this session?''. Cards, doors and sessions each follow a simple life cycle (Fig.~\ref{fig:estados}): a new card is \emph{pending} until the administrator assigns it to a person and approves it, and it can later be \emph{revoked} at any time.
+When a valid card opens a room, the API inserts a row into the sessions table holding the owner and the access record that created it. From then on, every passage detected by the sensors is attached to that session, and the next card read no longer asks ``may I come in?'' but ``may I close this session?''. Cards, doors and sessions each follow a simple life cycle (Fig.~\ref{fig:estados}): a new card is \emph{pending} until the administrator assigns it to a person and approves it, and it can later be \emph{revoked} at any time.
 
 \begin{figure}[!t]
 \centering
-\includegraphics[width=0.92\columnwidth]{07-estados.png}
+\includegraphics[width=0.92\columnwidth]{en/07-states.pdf}
 \caption{States of a card, a door and a session.}
 \label{fig:estados}
 \end{figure}
 
 \subsection{Data model}
 
-The database has 11 tables (Fig.~\ref{fig:dados}). Critical rules are enforced by the database and not only by the API, so that they hold under concurrent requests (NFR6): (i)~the access log table only accepts inserts, since a trigger rejects \code{UPDATE} and \code{DELETE} (FR6); (ii)~a partial unique index (\code{WHERE fim IS NULL}) forbids two open sessions on the same door, so if two cards are read at once the second request gets HTTP~409; (iii)~another partial unique index allows only one active administrator; (iv)~\code{CHECK} constraints ensure that an active card has an owner, that UIDs are hexadecimal and that a timetable ends after it starts; and (v)~deleting a person only marks the row as removed and revokes their cards, so that the history remains complete.
+The database has 11 tables (Fig.~\ref{fig:dados}). Critical rules are enforced by the database and not only by the API, so that they hold under concurrent requests (NFR6): (i)~the access log table only accepts inserts, since a trigger rejects \code{UPDATE} and \code{DELETE} (FR6); (ii)~a partial unique index (\code{WHERE ended\_at IS NULL}) forbids two open sessions on the same door, so if two cards are read at once the second request gets HTTP~409; (iii)~another partial unique index allows only one active administrator; (iv)~\code{CHECK} constraints ensure that an active card has an owner, that UIDs are hexadecimal and that a timetable ends after it starts; and (v)~deleting a person only marks the row as removed and revokes their cards, so that the history remains complete.
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=0.52\textwidth]{08-modelo-dados.png}
-\caption{Entity-relationship model of the database (11 tables).}
+\includegraphics[width=0.56\textwidth]{en/08-data-model.pdf}
+\caption{Entity-relationship model of the database (11 tables; identifiers translated from the Portuguese schema).}
 \label{fig:dados}
 \end{figure*}
 
@@ -202,7 +231,7 @@ The firmware contains no door identifier, only the Wi-Fi credentials (NFR2). On 
 
 \begin{figure}[!t]
 \centering
-\includegraphics[width=0.92\columnwidth]{04-registo-dispositivo.png}
+\includegraphics[width=0.92\columnwidth]{en/04-device-registration.pdf}
 \caption{Registration of a new door by MAC address and approval by the administrator.}
 \label{fig:registo}
 \end{figure}
@@ -211,21 +240,21 @@ The firmware contains no door identifier, only the Wi-Fi credentials (NFR2). On 
 
 The \code{POST /api/access} endpoint applies the checks of Fig.~\ref{fig:regra} in order, and the first one that holds decides. Order matters: ``is this the session owner?'' comes before the card state and the timetable, so that the lecturer in the example of Section~I can close her own session even after her time slot has ended. An unknown card is stored as pending, so the administrator can assign it to a person without typing the UID by hand. The applicable timetable is the card's own, if the administrator has defined one, or otherwise its role's. The whole decision runs in a single database transaction.
 
-\begin{figure}[!t]
-\centering
-\includegraphics[height=0.42\textheight]{02-regra-decisao.png}
-\caption{Decision rule applied to every card read.}
-\label{fig:regra}
-\end{figure}
-
-Fig.~\ref{fig:aula} shows a full session: opening with a card, counting passages and closing by the owner. If the count still shows people inside at closing time, the API assumes that the sensors missed some exits (the person locking the room is the last to leave), resets the count to zero and raises the \code{saida\_nao\_detetada} (exit not detected) alert.
-
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=0.48\textwidth]{03-sequencia-aula.png}
+\includegraphics[width=0.62\textwidth]{en/02-decision-rule.pdf}
+\caption{Decision rule applied to every card read.}
+\label{fig:regra}
+\end{figure*}
+
+Fig.~\ref{fig:aula} shows a full session: opening with a card, counting passages and closing by the owner. If the count still shows people inside at closing time, the API assumes that the sensors missed some exits (the person locking the room is the last to leave), resets the count to zero and raises an \code{exit\_not\_detected} alert.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{en/03-session-sequence.pdf}
 \caption{Sequence of a session opened and closed with a card.}
 \label{fig:aula}
-\end{figure*}
+\end{figure}
 
 \subsection{Counting passages with two sensors}
 
@@ -235,12 +264,12 @@ Fig.~\ref{fig:aula} shows a full session: opening with a card, counting passages
 
 \begin{figure}[!t]
 \centering
-\includegraphics[width=0.92\columnwidth]{06-contagem-passagens.png}
+\includegraphics[width=0.92\columnwidth]{en/06-passage-counting.pdf}
 \caption{State machine for counting passages.}
 \label{fig:contagem}
 \end{figure}
 
-\emph{Sending without losing passages.} An HTTPS request blocks the Arduino loop for 0.3--1\,s, during which the sensors are not read (NFR4). Passages are therefore queued locally (up to 32 events) and sent only after the doorway has been clear for 700\,ms. While the room is locked, the sensors are ignored so that people walking along the corridor are not counted; if the API receives an entry with no open session, it raises the \code{entrada\_sem\_acesso} (entry without access) alert.
+\emph{Sending without losing passages.} An HTTPS request blocks the Arduino loop for 0.3--1\,s, during which the sensors are not read (NFR4). Passages are therefore queued locally (up to 32 events) and sent only after the doorway has been clear for 700\,ms. While the room is locked, the sensors are ignored so that people walking along the corridor are not counted; if the API receives an entry with no open session, it raises an \code{entry\_without\_access} alert.
 
 \subsection{Remote opening}
 
@@ -248,7 +277,7 @@ The API cannot reach the Arduino directly, because it sits on a local network be
 
 \begin{figure}[!t]
 \centering
-\includegraphics[width=0.92\columnwidth]{05-abertura-remota.png}
+\includegraphics[width=0.92\columnwidth]{en/05-remote-opening.pdf}
 \caption{Remote opening through a command queue.}
 \label{fig:remota}
 \end{figure}
@@ -404,13 +433,13 @@ Compared with a physical key, SmartAccess brings four gains: \emph{room security
 \subsection{Weaknesses and limitations}
 \label{sec:limitacoes}
 
-Table~\ref{tab:falhas} summarises the known weaknesses. \emph{Cards can be lent.} The most important one is not technical: the system identifies the card, not the person. A lecturer who lends a card to a student lets the student in with the lecturer's rights, and the log credits the lecturer. Counting helps to spot some cases but does not prevent them; a second factor (PIN or biometrics) would, at the cost of money and privacy.
+Table~\ref{tab:falhas} summarises the known weaknesses. \emph{Cards can be lent.} The most important one is not technical: the system identifies the card, not the person. A lecturer who lends a card to a student lets the student in with the lecturer's rights, and the log credits the lecturer. Counting helps to spot some cases but does not prevent them; a second factor (PIN or biometrics~\cite{alotaibi2025auth}) would, at the cost of money and privacy.
 
-\emph{The UID is not a secret.} Cards are authenticated by their identifier alone, which any nearby reader can read and copy. Cards with cryptographic authentication (e.g.\ MIFARE DESFire) would reduce this risk.
+\emph{The UID is not a secret.} Cards are authenticated by their identifier alone, which any nearby reader can read and copy, a weakness shared by many low-cost IoT access systems~\cite{hassija2019survey,caballero2023smartlocks}. Cards with cryptographic authentication (e.g.\ MIFARE DESFire) would reduce this risk.
 
 \emph{No network, no access.} With decisions kept in one place, a network or server failure locks everyone out, administrator included; a limited offline mode for administrator and staff cards could be re-enabled.
 
-\emph{Counting and hardware errors.} Two people side by side count as one, a backpack left in the doorway can stall counting, and ultrasonic sensors are sensitive to door width and mounting height. The RC522 occasionally stopped responding, and a power cut wipes the Arduino's state, although the session is restored from the API.
+\emph{Counting and hardware errors.} As expected for low-cost counters~\cite{sun2020occupancy,violatto2020anomaly}, two people side by side count as one, a backpack left in the doorway can stall counting, and ultrasonic sensors are sensitive to door width and mounting height. The RC522 occasionally stopped responding, and a power cut wipes the Arduino's state, although the session is restored from the API.
 
 \emph{No physical lock, single administrator.} Since the servo was removed, the door shows its state but does not lock. A single administrator is a single point of management, and without scheduled jobs the offline-door alert is only raised when the app requests the system status.
 

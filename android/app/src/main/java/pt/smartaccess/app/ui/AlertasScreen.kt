@@ -48,7 +48,7 @@ fun AlertasScreen(snackbar: SnackbarHostState, viewModel: AlertasViewModel) {
     // O bloco { ... -> } so corre quando ja ha dados; o nome antes da seta sao os dados recebidos da API.
     ConteudoCarregado(estado, viewModel::recarregar) { alertas ->
         if (alertas.isEmpty()) {
-            EstadoVazio(Icons.Default.CheckCircle, "Sem alertas", "Esta tudo em ordem.")
+            EstadoVazio(Icons.Default.CheckCircle, "No alerts", "Everything is in order.")
         } else {
             // Lista com scroll: so desenha os elementos visiveis no ecra (rapido mesmo com listas grandes)
             LazyColumn(
@@ -67,11 +67,11 @@ fun AlertasScreen(snackbar: SnackbarHostState, viewModel: AlertasViewModel) {
 
 // Tipo do alerta -> titulo para mostrar
 private fun tituloAlerta(tipo: String): String = when (tipo) {
-    "tentativas_negadas" -> "Tentativas de acesso negadas"
-    "dispositivo_offline" -> "Porta sem contacto"
-    "entrada_sem_acesso" -> "Entrada com a sala fechada"
-    "dispositivo_novo" -> "Porta nova por aprovar"
-    "saida_nao_detetada" -> "Saida nao detetada"
+    "tentativas_negadas" -> "Denied access attempts"
+    "dispositivo_offline" -> "Door offline"
+    "entrada_sem_acesso" -> "Entry while the room was locked"
+    "dispositivo_novo" -> "New door awaiting approval"
+    "saida_nao_detetada" -> "Exit not detected"
     else -> tipo
 }
 
@@ -106,9 +106,9 @@ private fun CartaoAlerta(alerta: Alerta, aoResolver: () -> Unit) {
                 ) {
                     Text(formatarData(alerta.dataHora), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
                     if (alerta.resolvido) {
-                        Etiqueta("Resolvido", c.surfaceContainerHighest, c.onSurfaceVariant)
+                        Etiqueta("Resolved", c.surfaceContainerHighest, c.onSurfaceVariant)
                     } else {
-                        OutlinedButton(onClick = aoResolver) { Text("Resolver") }
+                        OutlinedButton(onClick = aoResolver) { Text("Resolve") }
                     }
                 }
             }

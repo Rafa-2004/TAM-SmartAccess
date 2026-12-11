@@ -71,7 +71,7 @@ fun RegistosScreen(utilizador: Utilizador, snackbar: SnackbarHostState, viewMode
                 .padding(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            listOf(null to "Todos", "concedido" to "Concedidos", "negado" to "Negados").forEach { (valor, titulo) ->
+            listOf(null to "All", "concedido" to "Granted", "negado" to "Denied").forEach { (valor, titulo) ->
                 FilterChip(
                     selected = filtros.resultado == valor,
                     onClick = { viewModel.alterarFiltros(filtros.copy(resultado = valor)) },
@@ -90,7 +90,7 @@ fun RegistosScreen(utilizador: Utilizador, snackbar: SnackbarHostState, viewMode
         // O bloco { ... -> } so corre quando ja ha dados; o nome antes da seta sao os dados recebidos da API.
         ConteudoCarregado(estado, viewModel::recarregar) { registos ->
             if (registos.isEmpty()) {
-                EstadoVazio(Icons.AutoMirrored.Filled.List, "Sem registos", "Experimente outro periodo ou filtro.")
+                EstadoVazio(Icons.AutoMirrored.Filled.List, "No logs", "Try another period or filter.")
             } else {
                 // Lista com scroll: so desenha os elementos visiveis no ecra (rapido mesmo com listas grandes)
                 LazyColumn(Modifier.fillMaxSize()) {
@@ -117,10 +117,10 @@ private fun FiltroUtilizador(
         FilterChip(
             selected = selecionado != null,
             onClick = { aberto = true },
-            label = { Text(selecionado?.nome ?: "Pessoa") },
+            label = { Text(selecionado?.nome ?: "Person") },
         )
         DropdownMenu(expanded = aberto, onDismissRequest = { aberto = false }) {
-            DropdownMenuItem(text = { Text("Todos") }, onClick = {
+            DropdownMenuItem(text = { Text("All") }, onClick = {
                 aoEscolher(null)
                 aberto = false
             })
@@ -140,27 +140,27 @@ private fun LinhaRegisto(registo: Registo) {
     val detalhes = buildList {
         add(formatarData(registo.dataHora))
         add(registo.dispositivo)
-        if (registo.origem == "remoto") add("remoto")
+        if (registo.origem == "remoto") add("remote")
         registo.motivo?.let { add(textoMotivo(it)) }
         // As entradas ficam ligadas ao acesso que abriu a aula (inicio de aula ou abertura remota)
         if (registo.motivo == "inicio_aula" || registo.motivo == "abertura_remota") {
-            add(if (registo.entradas > 0) "${registo.entradas} entrada(s) na aula" else "sem entradas detetadas")
+            add(if (registo.entradas > 0) "${registo.entradas} entry(ies) in the session" else "no entries detected")
         }
     }
     // Atalho para as cores do tema (c.primary, c.error...)
     val c = MaterialTheme.colorScheme
     ListItem(
         leadingContent = { Avatar(registo.utilizador ?: "?", perfil = null, tamanho = 40.dp) },
-        headlineContent = { Text(registo.utilizador ?: "Cartao ${registo.cartaoUid}") },
+        headlineContent = { Text(registo.utilizador ?: "Card ${registo.cartaoUid}") },
         supportingContent = {
             Column {
                 Text(detalhes.joinToString(" - "), color = c.onSurfaceVariant)
-                registo.aviso?.let { Text("Aviso: $it", color = c.error, style = MaterialTheme.typography.bodySmall) }
+                registo.aviso?.let { Text("Warning: $it", color = c.error, style = MaterialTheme.typography.bodySmall) }
             }
         },
         trailingContent = {
-            if (registo.concedido) Etiqueta("Concedido", c.secondaryContainer, c.onSecondaryContainer)
-            else Etiqueta("Negado", c.errorContainer, c.onErrorContainer)
+            if (registo.concedido) Etiqueta("Granted", c.secondaryContainer, c.onSecondaryContainer)
+            else Etiqueta("Denied", c.errorContainer, c.onErrorContainer)
         },
     )
 }

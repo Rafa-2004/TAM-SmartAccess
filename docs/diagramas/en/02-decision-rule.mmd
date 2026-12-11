@@ -1,0 +1,28 @@
+%% Figure 5 - Decision rule of POST /api/access (the first true condition decides)
+flowchart TD
+    A(["Card read at the door<br/>POST /api/access"]) --> B{"Card exists?"}
+    B -- no --> B1["Store the card as pending"] --> N1["DENIED<br/>unknown_card"]
+    B -- yes --> C{"Owner of the<br/>ongoing session?"}
+    C -- yes --> F1["CLOSE the session<br/>(even outside the timetable)"]
+    C -- no --> D{"Card state?"}
+    D -- pending --> N2["DENIED<br/>card_pending"]
+    D -- revoked --> N3["DENIED<br/>card_revoked"]
+    D -- active --> E{"Ongoing<br/>session?"}
+    E -- yes --> G{"Admin or<br/>staff role?"}
+    G -- yes --> F2["CLOSE the session"]
+    G -- no --> H{"Session opened by the app<br/>(no card)?"}
+    H -- yes --> F3["CLOSE the session"]
+    H -- no --> N4["DENIED<br/>session_in_progress"]
+    E -- no --> I{"Admin role?"}
+    I -- yes --> AB["OPEN the door<br/>and create the session"]
+    I -- no --> J{"Within timetable?<br/>(card's or role's)"}
+    J -- yes --> AB
+    J -- no --> N5["DENIED<br/>outside_timetable"]
+
+    N1 & N2 & N3 & N4 & N5 --> R["Access log: denied<br/>(3 denials in 5 min raise an alert)"]
+    F1 & F2 & F3 & AB --> R2["Access log: granted"]
+
+    classDef denied fill:#fde2e2,stroke:#c0392b,color:#000
+    classDef granted fill:#e2f5e6,stroke:#1e8449,color:#000
+    class N1,N2,N3,N4,N5 denied
+    class F1,F2,F3,AB granted

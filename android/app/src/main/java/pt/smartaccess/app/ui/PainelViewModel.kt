@@ -41,7 +41,7 @@ class PainelViewModel(
                 // POST /api/door/unlock: cria o comando e devolve o seu id
                 val pedido = api.abrirPorta(PedidoAbertura(dispositivo.id))
                 // Mensagem imediata, antes de o Arduino responder
-                mostrarMensagem("Pedido enviado para ${pedido.dispositivo}")
+                mostrarMensagem("Request sent to ${pedido.dispositivo}")
 
                 var estadoComando = "pendente"
                 var tentativas = 0
@@ -55,9 +55,9 @@ class PainelViewModel(
                 mostrarMensagem(
                     // Resultado final do comando
                     when (estadoComando) {
-                        "executado" -> "Porta aberta"
-                        "expirado" -> "O dispositivo nao respondeu a tempo"
-                        else -> "Sem confirmacao do dispositivo"
+                        "executado" -> "Door open"
+                        "expirado" -> "The device did not respond in time"
+                        else -> "No confirmation from the device"
                     }
                 )
                 atualizar()

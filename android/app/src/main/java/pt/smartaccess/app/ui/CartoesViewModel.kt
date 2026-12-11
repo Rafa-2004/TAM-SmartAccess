@@ -40,7 +40,7 @@ class CartoesViewModel(
     fun associar(uid: String, escolha: EscolhaPessoa, pendente: Cartao?) =
         // executar (Comum.kt): corre o bloco numa coroutine; se correr bem mostra esta mensagem
         // e volta a carregar os dados, se falhar mostra o erro da API
-        executar("Cartao $uid associado a ${escolha.nome}") {
+        executar("Card $uid assigned to ${escolha.nome}") {
             associarCartao(api, uid, escolha, pendente?.id)
         }
 
@@ -48,7 +48,7 @@ class CartoesViewModel(
     fun revogar(cartao: Cartao) =
         // executar (Comum.kt): corre o bloco numa coroutine; se correr bem mostra esta mensagem
         // e volta a carregar os dados, se falhar mostra o erro da API
-        executar("Cartao ${cartao.uid} revogado") {
+        executar("Card ${cartao.uid} revoked") {
             api.alterarCartao(cartao.id, AlteracaoCartao(estado = "revogado"))
         }
 
@@ -56,7 +56,7 @@ class CartoesViewModel(
     fun reativar(cartao: Cartao) =
         // executar (Comum.kt): corre o bloco numa coroutine; se correr bem mostra esta mensagem
         // e volta a carregar os dados, se falhar mostra o erro da API
-        executar("Cartao ${cartao.uid} reativado") {
+        executar("Card ${cartao.uid} reactivated") {
             api.alterarCartao(cartao.id, AlteracaoCartao(estado = "ativo"))
         }
 
@@ -64,7 +64,7 @@ class CartoesViewModel(
     fun apagar(cartao: Cartao) =
         // executar (Comum.kt): corre o bloco numa coroutine; se correr bem mostra esta mensagem
         // e volta a carregar os dados, se falhar mostra o erro da API
-        executar("Cartao ${cartao.uid} apagado") {
+        executar("Card ${cartao.uid} deleted") {
             api.apagarCartao(cartao.id)
         }
 
@@ -72,7 +72,7 @@ class CartoesViewModel(
     fun guardarHorarios(cartao: Cartao, permissoes: List<Permissao>) =
         // executar (Comum.kt): corre o bloco numa coroutine; se correr bem mostra esta mensagem
         // e volta a carregar os dados, se falhar mostra o erro da API
-        executar("Horario guardado") {
+        executar("Timetable saved") {
             api.definirPermissoes(cartao.id, permissoes)
         }
 }

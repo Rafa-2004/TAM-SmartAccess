@@ -178,10 +178,10 @@ fun Throwable.mensagemErro(): String = when (this) {
     // A API respondeu com erro (4xx/5xx): le o campo 'detail' do JSON
     is HttpException -> runCatching {
         val detalhe = JsonParser.parseString(response()?.errorBody()?.string()).asJsonObject.get("detail")
-        if (detalhe.isJsonPrimitive) detalhe.asString else "Dados invalidos"
-    }.getOrDefault("Erro ${code()}")
+        if (detalhe.isJsonPrimitive) detalhe.asString else "Invalid data"
+    }.getOrDefault("Error ${code()}")
     // Sem rede, ou o servidor nao respondeu a tempo
-    is IOException -> "Sem ligacao ao servidor"
+    is IOException -> "No connection to the server"
     // Qualquer outro erro
-    else -> message ?: "Erro desconhecido"
+    else -> message ?: "Unknown error"
 }
